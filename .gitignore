@@ -1,0 +1,8 @@
+node_modules/
+# Local run history, uploads and saved rules (created on first start; re-seeded when empty).
+data/
+*.log
+*.tmp
+.env
+.DS_Store
+Thumbs.db

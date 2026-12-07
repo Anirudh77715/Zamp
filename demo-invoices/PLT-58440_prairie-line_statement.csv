@@ -1,0 +1,5 @@
+Invoice #,Invoice Date,Carrier,Vendor ID,PO #,Load #,Pickup Date,Origin,Destination,Linehaul,Fuel Surcharge,Accessorial,Accessorial Qty,Accessorial Rate,Accessorial Amount,Subtotal,Total,Currency,Terms,Remit To
+PLT-58440,11/30/2026,Prairie Line Trucking LLC,V-1001,PO-2026-04817,LD-88412,11/18/2026,"Dallas, TX","Memphis, TN",2850.00,431.20,Detention at consignee (beyond 2 free hours),1.5,75.00,112.50,3393.70,3393.70,USD,Net 30,"PO Box 4417, Amarillo, TX 79105"
+PLT-58441,11/30/2026,Prairie Line Trucking LLC,V-1001,PO-2026-04887,LD-93118,11/24/2026,"Fort Worth, TX","Tulsa, OK",1850.00,231.25,,,,,2081.25,2081.25,USD,Net 30,"PO Box 4417, Amarillo, TX 79105"
+PLT-58442,11/30/2026,Prairie Line Trucking LLC,V-1001,PO-2026-04896,LD-93460,11/25/2026,"Dallas, TX","Shreveport, LA",1280.00,160.00,,,,,1440.00,1440.00,USD,Net 30,"PO Box 4417, Amarillo, TX 79105"
+,,,,,,,,,,,,,,,Statement total,6914.95,,,

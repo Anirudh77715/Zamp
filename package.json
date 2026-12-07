@@ -1,0 +1,28 @@
+{
+  "name": "freight-invoice-review-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PS-4 case study demo: freight invoices (PDF, photo/scan with OCR, EDI 210, CSV/Excel statements) -> extraction -> vendor/PO/duplicate/tolerance checks -> auditable decision. Fictional data only.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch-path=src --watch-path=server.js server.js",
+    "make-invoices": "node scripts/make-demo-invoices.js",
+    "test": "node scripts/run-tests.js",
+    "check": "node scripts/check.js",
+    "verify": "node scripts/verify-scenarios.js",
+    "test:all": "npm run check && npm test && npm run verify",
+    "refresh-diesel": "node scripts/refresh-diesel.js",
+    "make-format-samples": "node scripts/make-format-samples.js"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "pdfjs-dist": "4.10.38",
+    "pdfkit": "0.21.0",
+    "tesseract.js": "7.0.0",
+    "three": "0.187.0"
+  }
+}

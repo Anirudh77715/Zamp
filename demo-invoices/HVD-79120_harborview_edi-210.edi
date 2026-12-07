@@ -1,0 +1,54 @@
+ISA*00*          *00*          *ZZ*HVDX           *ZZ*COBALTRIDGE    *261130*0930*U*00401*000009220*0*T*>~
+GS*IM*HVDX*COBALTRIDGE*20261130*0930*9220*X*004010~
+ST*210*0001~
+B3**HVD-79120*CN-TGHU5528190*PP**20261130*148180****HVDX*20261130~
+C3*USD~
+ITD*01*3*****15~
+N9*PO*PO-2026-04878~
+N9*LO*CN-TGHU5528190~
+G62*86*20261103~
+N1*CA*Harborview Drayage Inc.*92*V-1002~
+N1*RE*Harborview Drayage Inc.~
+N3*1650 Terminal Way, Suite 210~
+N4*Long Beach*CA*90813~
+N1*SH*Port of Long Beach, CA~
+N4*Port of Long Beach*CA~
+N1*CN*Fontana, CA~
+N4*Fontana*CA~
+LX*1~
+L5*1*Drayage POLB to Fontana CA, 40' container~
+L0*1*1*FR~
+L1*1*1240*FR*124000****400~
+LX*2~
+L5*2*Fuel surcharge (19.5%, EIA week of 11/02)~
+L0*2*1*FR~
+L1*2*241.8*FR*24180****FUE~
+L3*****148180~
+SE*25*0001~
+ST*210*0002~
+B3**HVD-79121*CN-MRKU4410277*PP**20261130*157740****HVDX*20261130~
+C3*USD~
+ITD*01*3*****15~
+N9*PO*PO-2026-04893~
+N9*LO*CN-MRKU4410277~
+G62*86*20261102~
+N1*CA*Harborview Drayage Inc.*92*V-1002~
+N1*RE*Harborview Drayage Inc.~
+N3*1650 Terminal Way, Suite 210~
+N4*Long Beach*CA*90813~
+N1*SH*Port of Long Beach, CA~
+N4*Port of Long Beach*CA~
+N1*CN*Riverside, CA~
+N4*Riverside*CA~
+LX*1~
+L5*1*Drayage POLB to Riverside CA, 40' container~
+L0*1*1*FR~
+L1*1*1320*FR*132000****400~
+LX*2~
+L5*2*Fuel surcharge (19.5%, EIA week of 11/02)~
+L0*2*1*FR~
+L1*2*257.4*FR*25740****FUE~
+L3*****157740~
+SE*25*0002~
+GE*2*9220~
+IEA*1*000009220~

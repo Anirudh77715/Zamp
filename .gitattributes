@@ -1,0 +1,8 @@
+* text=auto eol=lf
+# Sample invoices must keep their exact bytes: the duplicate check fingerprints files with SHA-256, and a test
+# compares the EDI/CSV samples byte for byte with the generator.
+demo-invoices/** -text
+*.pdf binary
+*.jpg binary
+*.png binary
+*.xlsx binary

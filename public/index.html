@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111316" />
+    <title>Freight Invoice Review Desk · PS-4 demo</title>
+    <meta name="description" content="PS-4 case study demo: freight invoice PDF to an auditable AP decision. Fictional data only." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316181c'/%3E%3Cpath d='M9 6h10l5 5v15H9z' fill='%23f5f1e6'/%3E%3Cpath d='M12 15h8M12 19h5' stroke='%2316181c' stroke-width='2'/%3E%3Crect x='18' y='19' width='9' height='9' rx='1.5' fill='%2316a34a' stroke='%2316181c' stroke-width='1.5'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/" aria-label="Freight Invoice Review Desk, dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="4" fill="#f5f1e6" /><path d="M9.5 7h9.5l4.5 4.5V25H9.5z" fill="#16181c" /><path d="M19 7v4.5h4.5" fill="none" stroke="#f5f1e6" stroke-width="1.2" /><path d="M12.5 15.5h7M12.5 19h4.5" stroke="#f5f1e6" stroke-width="1.6" /><rect x="18" y="19" width="8.5" height="8.5" rx="1.5" fill="#16a34a" stroke="#f5f1e6" stroke-width="1.4" /><path d="m20.1 23.2 1.4 1.4 2.8-2.9" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="square" /></svg>
+          </span>
+          <span class="brand-text"><strong>Freight Invoice Review Desk</strong><small>PS-4 case study demo</small></span>
+        </a>
+        <nav class="mainnav" aria-label="Main">
+          <a href="#/" data-nav="dashboard">Dashboard</a>
+          <a href="#/rules" data-nav="rules">Rules</a>
+          <a href="#/data" data-nav="data">Sample data</a>
+        </nav>
+        <span class="demo-pill" title="All vendors, POs and invoices are invented for this demo.">Demo · fictional data</span>
+      </div>
+    </header>
+    <div id="banner" role="status"></div>
+    <main id="main" tabindex="-1"></main>
+    <footer class="footer">
+      <p>
+        Fictional demo built for the PS-4 case study. Not connected to any accounting system. <strong>“Approved for payment”</strong> is a status in this demo
+        workflow only; this app never sends or schedules payments.
+      </p>
+    </footer>
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
