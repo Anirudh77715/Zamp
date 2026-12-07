@@ -1,0 +1,55 @@
+# Netlify: the static app from dist/ and the /api/* JSON API as one function (netlify/functions/api.mjs).
+# Runs, uploads and rules are kept in Netlify Blobs (store "invoice-desk"). Node.js comes from .nvmrc.
+# Fictional demo data only: no accounting system is connected and no payments are made.
+
+[build]
+  command = "npm run build:netlify"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  # Netlify inlines the app's own code into the function file and should add the packages it imports by tracing.
+  # Everything the function loads at run time is also listed here, so the bundle is complete even if tracing misses
+  # something (files read by path, the OCR worker and its WebAssembly, packages loaded with a dynamic import).
+  # If a dependency is added, add it here too.
+  included_files = [
+    # App data read by path
+    "src/data/**",
+    "demo-invoices/**",
+    # Netlify Blobs client
+    "node_modules/@netlify/blobs/**",
+    "node_modules/@netlify/otel/**",
+    "node_modules/@netlify/runtime-utils/**",
+    # pdf.js (server build only) and its fonts
+    "node_modules/pdfjs-dist/package.json",
+    "node_modules/pdfjs-dist/legacy/build/pdf.mjs",
+    "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    "node_modules/pdfjs-dist/standard_fonts/**",
+    # pdfkit (renders the generated demo invoices) and its dependencies
+    "node_modules/pdfkit/**",
+    "node_modules/fontkit/**",
+    "node_modules/linebreak/**",
+    "node_modules/png-js/**",
+    "node_modules/restructure/**",
+    "node_modules/unicode-properties/**",
+    "node_modules/unicode-trie/**",
+    "node_modules/dfa/**",
+    # tesseract.js OCR, its worker's dependencies, the LSTM WebAssembly cores and the English model
+    "node_modules/tesseract.js/**",
+    "node_modules/bmp-js/**",
+    "node_modules/is-url/**",
+    "node_modules/node-fetch/**",
+    "node_modules/whatwg-url/**",
+    "node_modules/tr46/**",
+    "node_modules/webidl-conversions/**",
+    "node_modules/regenerator-runtime/**",
+    "node_modules/wasm-feature-detect/**",
+    # In Node, tesseract.js 7 loads a full (not LSTM-only) core, picking relaxed SIMD, SIMD or plain by CPU, so all of
+    # them are included; the *.wasm.js copies (WebAssembly inlined, for browsers) are left out.
+    "node_modules/tesseract.js-core/package.json",
+    "node_modules/tesseract.js-core/index.js",
+    "node_modules/tesseract.js-core/tesseract-core*.js",
+    "node_modules/tesseract.js-core/tesseract-core*.wasm",
+    "!node_modules/tesseract.js-core/*.wasm.js",
+    "node_modules/@tesseract.js-data/eng/4.0.0_best_int/**",
+  ]

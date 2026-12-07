@@ -146,6 +146,11 @@ export function isFormatScenario(id) {
   return Object.prototype.hasOwnProperty.call(FORMAT_DEMOS, id);
 }
 
+/** How many fresh invoice numbers one click of a format scenario uses (one per invoice in the file). */
+export function formatInvoiceNumberCount(id) {
+  return isFormatScenario(id) ? FORMAT_DEMOS[id].specs.length : 0;
+}
+
 /** Builds the file for one demo click: fresh invoice numbers, so the scenario can be replayed. */
 export function buildFormatDemo(scenarioId, { allocate, date, sessionId }) {
   const plan = FORMAT_DEMOS[scenarioId];

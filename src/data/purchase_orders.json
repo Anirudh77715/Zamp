@@ -1,0 +1,430 @@
+{
+  "_notice": "FICTIONAL SAMPLE PURCHASE ORDERS for the PS-4 case study demo. Buyer: Cobalt Ridge Logistics, Inc. (a fictional company).",
+  "buyer": {
+    "name": "Cobalt Ridge Logistics, Inc.",
+    "department": "Accounts Payable",
+    "address": "4100 Demo Parkway, Columbus, OH 43219"
+  },
+  "purchaseOrders": [
+    {
+      "poNumber": "PO-2026-04817",
+      "vendorId": "V-1001",
+      "status": "Open",
+      "issueDate": "2026-11-03",
+      "currency": "USD",
+      "loadRef": "LD-88412",
+      "lane": "Dallas, TX to Memphis, TN",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul Dallas TX to Memphis TN, 53' dry van",
+          "qty": 1,
+          "unit": "load",
+          "rate": 2850,
+          "amount": 2850
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (per FSC table)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 427.5,
+          "amount": 427.5
+        }
+      ],
+      "authorizedTotal": 3277.5
+    },
+    {
+      "poNumber": "PO-2026-04822",
+      "vendorId": "V-1002",
+      "status": "Open",
+      "issueDate": "2026-11-05",
+      "currency": "USD",
+      "loadRef": "CN-MSKU7731042",
+      "lane": "Port of Long Beach, CA to Ontario, CA",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Drayage POLB to Ontario CA, 40' container",
+          "qty": 1,
+          "unit": "container",
+          "rate": 1180,
+          "amount": 1180
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (18%)",
+          "qty": 1,
+          "unit": "container",
+          "rate": 212.4,
+          "amount": 212.4
+        }
+      ],
+      "authorizedTotal": 1392.4
+    },
+    {
+      "poNumber": "PO-2026-04839",
+      "vendorId": "V-1003",
+      "status": "Open",
+      "issueDate": "2026-11-10",
+      "currency": "USD",
+      "loadRef": "LD-90155",
+      "lane": "Greeley, CO to Kansas City, MO",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul reefer Greeley CO to Kansas City MO",
+          "qty": 1,
+          "unit": "load",
+          "rate": 3900,
+          "amount": 3900
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (14%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 546,
+          "amount": 546
+        }
+      ],
+      "authorizedTotal": 4446
+    },
+    {
+      "poNumber": "PO-2026-04851",
+      "vendorId": "V-1004",
+      "status": "Open",
+      "issueDate": "2026-11-14",
+      "currency": "USD",
+      "loadRef": "LD-91207",
+      "lane": "Baton Rouge, LA to New Orleans, LA",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Final-mile delivery Baton Rouge to New Orleans",
+          "qty": 1,
+          "unit": "shipment",
+          "rate": 640,
+          "amount": 640
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (14%)",
+          "qty": 1,
+          "unit": "shipment",
+          "rate": 89.6,
+          "amount": 89.6
+        }
+      ],
+      "authorizedTotal": 729.6
+    },
+    {
+      "poNumber": "PO-2026-04856",
+      "vendorId": "V-1004",
+      "status": "Open",
+      "issueDate": "2026-11-17",
+      "currency": "USD",
+      "loadRef": "LD-91388",
+      "lane": "Baton Rouge, LA to Lafayette, LA",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Final-mile delivery Baton Rouge to Lafayette",
+          "qty": 1,
+          "unit": "shipment",
+          "rate": 585,
+          "amount": 585
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (14%)",
+          "qty": 1,
+          "unit": "shipment",
+          "rate": 81.9,
+          "amount": 81.9
+        }
+      ],
+      "authorizedTotal": 666.9
+    },
+    {
+      "poNumber": "PO-2026-04790",
+      "vendorId": "V-1001",
+      "status": "Closed",
+      "issueDate": "2026-10-12",
+      "currency": "USD",
+      "loadRef": "LD-86020",
+      "lane": "Fort Worth, TX to Little Rock, AR",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul Fort Worth TX to Little Rock AR",
+          "qty": 1,
+          "unit": "load",
+          "rate": 1975,
+          "amount": 1975
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (per FSC table)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 296.25,
+          "amount": 296.25
+        }
+      ],
+      "authorizedTotal": 2271.25
+    },
+    {
+      "poNumber": "PO-2026-04870",
+      "vendorId": "V-1005",
+      "status": "Open",
+      "issueDate": "2026-11-19",
+      "currency": "USD",
+      "loadRef": "IM-55120",
+      "lane": "Phoenix, AZ rail ramp to Chicago, IL rail ramp",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Intermodal Phoenix AZ to Chicago IL, 53' container",
+          "qty": 1,
+          "unit": "container",
+          "rate": 2640,
+          "amount": 2640
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (12%)",
+          "qty": 1,
+          "unit": "container",
+          "rate": 316.8,
+          "amount": 316.8
+        }
+      ],
+      "authorizedTotal": 2956.8
+    },
+    {
+      "poNumber": "PO-2026-04878",
+      "vendorId": "V-1002",
+      "status": "Open",
+      "issueDate": "2026-10-30",
+      "currency": "USD",
+      "loadRef": "CN-TGHU5528190",
+      "lane": "Port of Long Beach, CA to Fontana, CA",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Drayage POLB to Fontana CA, 40' container",
+          "qty": 1,
+          "unit": "container",
+          "rate": 1240,
+          "amount": 1240
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (estimate, 18%)",
+          "qty": 1,
+          "unit": "container",
+          "rate": 223.2,
+          "amount": 223.2
+        }
+      ],
+      "authorizedTotal": 1463.2
+    },
+    {
+      "poNumber": "PO-2026-04881",
+      "vendorId": "V-1003",
+      "status": "Open",
+      "issueDate": "2026-11-13",
+      "currency": "USD",
+      "loadRef": "LD-92040",
+      "lane": "Greeley, CO to Omaha, NE",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul reefer Greeley CO to Omaha NE",
+          "qty": 1,
+          "unit": "load",
+          "rate": 2400,
+          "amount": 2400
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (14%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 336,
+          "amount": 336
+        }
+      ],
+      "authorizedTotal": 2736
+    },
+    {
+      "poNumber": "PO-2026-04884",
+      "vendorId": "V-1003",
+      "status": "Open",
+      "issueDate": "2026-11-24",
+      "currency": "USD",
+      "loadRef": "LD-92277",
+      "lane": "Greeley, CO to Sioux Falls, SD",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul reefer Greeley CO to Sioux Falls SD",
+          "qty": 1,
+          "unit": "load",
+          "rate": 2100,
+          "amount": 2100
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (estimate, 14%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 294,
+          "amount": 294
+        }
+      ],
+      "authorizedTotal": 2394
+    },
+    {
+      "poNumber": "PO-2026-04887",
+      "vendorId": "V-1001",
+      "status": "Open",
+      "issueDate": "2026-11-20",
+      "currency": "USD",
+      "loadRef": "LD-93118",
+      "lane": "Fort Worth, TX to Tulsa, OK",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul Fort Worth TX to Tulsa OK, 53' dry van",
+          "qty": 1,
+          "unit": "load",
+          "rate": 1850,
+          "amount": 1850
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (estimate, 15%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 277.5,
+          "amount": 277.5
+        }
+      ],
+      "authorizedTotal": 2127.5
+    },
+    {
+      "poNumber": "PO-2026-04890",
+      "vendorId": "V-1003",
+      "status": "Open",
+      "issueDate": "2026-11-24",
+      "currency": "USD",
+      "loadRef": "LD-93305",
+      "lane": "Greeley, CO to Cheyenne, WY",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul reefer Greeley CO to Cheyenne WY",
+          "qty": 1,
+          "unit": "load",
+          "rate": 1450,
+          "amount": 1450
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (estimate, 9.5%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 137.75,
+          "amount": 137.75
+        }
+      ],
+      "authorizedTotal": 1587.75
+    },
+    {
+      "poNumber": "PO-2026-04893",
+      "vendorId": "V-1002",
+      "status": "Open",
+      "issueDate": "2026-10-28",
+      "currency": "USD",
+      "loadRef": "CN-MRKU4410277",
+      "lane": "Port of Long Beach, CA to Riverside, CA",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Drayage POLB to Riverside CA, 40' container",
+          "qty": 1,
+          "unit": "load",
+          "rate": 1320,
+          "amount": 1320
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (estimate, 18%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 237.6,
+          "amount": 237.6
+        }
+      ],
+      "authorizedTotal": 1557.6
+    },
+    {
+      "poNumber": "PO-2026-04896",
+      "vendorId": "V-1001",
+      "status": "Open",
+      "issueDate": "2026-11-21",
+      "currency": "USD",
+      "loadRef": "LD-93460",
+      "lane": "Dallas, TX to Shreveport, LA",
+      "lines": [
+        {
+          "lineNo": 1,
+          "category": "base_freight",
+          "description": "Linehaul Dallas TX to Shreveport LA, 53' dry van",
+          "qty": 1,
+          "unit": "load",
+          "rate": 1280,
+          "amount": 1280
+        },
+        {
+          "lineNo": 2,
+          "category": "fuel_surcharge",
+          "description": "Fuel surcharge (estimate, 12.5%)",
+          "qty": 1,
+          "unit": "load",
+          "rate": 160,
+          "amount": 160
+        }
+      ],
+      "authorizedTotal": 1440
+    }
+  ]
+}

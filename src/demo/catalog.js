@@ -352,6 +352,11 @@ export function isGeneratedScenario(id) {
   return Object.prototype.hasOwnProperty.call(GENERATED, id);
 }
 
+/** How many fresh invoice numbers one click of a generated scenario uses (the hosted demo reserves them up front). */
+export function generatedInvoiceNumberCount(id) {
+  return isGeneratedScenario(id) ? GENERATED[id].filter((p) => p.numbers).length : 0;
+}
+
 /**
  * Builds the invoice(s) for one demo click.
  * @param allocate (format) => unique invoice number (the server checks it against the history)

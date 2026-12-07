@@ -40,8 +40,8 @@ flowchart LR
 
 | Layer | Choice | Why |
 |---|---|---|
-| Server | Plain Node.js `http`, no framework | One process, nothing to configure, starts anywhere Node 20+ runs. The API is small. |
-| Storage | One JSON file per run, versioned rules file | Runs survive restarts and can be opened and diffed by hand. Writes go to a temp file first, then a rename. |
+| Server | Plain Node.js `http`, no framework; the same API as one Netlify Function when hosted | One process, nothing to configure, starts anywhere Node 20+ runs. The API (`src/api.js`) is small and does not know which of the two runs it. |
+| Storage | One JSON file per run, versioned rules file; one Netlify Blobs entry per run when hosted | Runs survive restarts and can be opened and diffed by hand. Local writes go to a temp file first, then a rename. |
 | Extraction | pdf.js text and coordinates; Tesseract for images | Positions make evidence boxes possible. Both run locally, so invoice data never leaves the machine. |
 | Rules | Plain functions over the extracted fields and the reference data | Every check returns the same shape: rule, values compared (each with its source), calculation and outcome. That shape is what the review screen and the audit trail show. |
 | UI | Vanilla ES modules, no build step; three.js for the pipeline scene; pdf.js for the viewer | Nothing to compile. The 3D scene is decoration: the same stages are listed in text and announced to screen readers. |
@@ -78,15 +78,23 @@ flowchart LR
 
 **JSON files instead of a database.** This is fine for one reviewer on one machine and makes the demo self-contained. It is not built for concurrent writers (see section 5).
 
+**One store, two backends, for hosting on Netlify.** The API works on an in-memory store with save hooks. Locally the hooks write JSON files; on Netlify they write to Netlify Blobs, so the local app and the hosted one run the same code. Blobs is a key-value store without transactions, and several function instances can serve the same site at once, so:
+
+- whatever must be unique (run IDs, demo sessions, generated invoice numbers, the one-time seed) is reserved with a compare-and-swap on one counters entry, conditional on its ETag, before it is used;
+- each run is its own entry, written in order, and each request first reads only the entries whose ETag changed;
+- a reset never lowers the run counter, so an old link cannot open a different invoice.
+
+**Processing after the response, within a time limit.** Locally the server keeps running the pipeline after it answers, and the page polls. On Netlify the function does the same through `context.waitUntil`, but it is stopped after 60 seconds. A run cut off that way is marked failed and sent to review by the next request after 90 seconds, with the reason in the audit trail, instead of staying "processing". Uploads are limited to 4 MB there, because Netlify caps a function request at 6 MB and base64-encodes binary bodies.
+
 ## 5. From demo to production
 
 | Area | In the demo | In production |
 |---|---|---|
 | Intake | Upload, demo cards | Email inbox and carrier portals for documents; AS2, VAN or SFTP for EDI 210, with 997 acknowledgements; statements from portals |
 | Reference data | Fictional JSON files | Read-only connectors to the ERP (vendor master, POs, receipts, payment status) and the TMS (loads, rate confirmations, BOL and POD images) |
-| Processing | In-process queue, one worker | Durable queue, idempotent workers, retries, dead-letter queue for files that cannot be read |
-| Storage | JSON files, local uploads | Relational database for runs and the PO ledger, with row locks on the ledger; object storage for originals, with retention rules |
-| Access | Local only, no sign-in, free-text reviewer name | SSO, role-based access, approval limits by amount, separation of duties (whoever sets the rules cannot approve their own exceptions) |
+| Processing | In-process queue, one worker (on Netlify, the function that received the file) | Durable queue, idempotent workers, retries, dead-letter queue for files that cannot be read |
+| Storage | JSON files and local uploads, or Netlify Blobs when hosted | Relational database for runs and the PO ledger, with row locks on the ledger; object storage for originals, with retention rules |
+| Access | Local only, or a public Netlify link; no sign-in, free-text reviewer name | SSO, role-based access, approval limits by amount, separation of duties (whoever sets the rules cannot approve their own exceptions) |
 | Actions | Status change plus audit entry | Post approved invoices to the ERP payables queue (still not paying them); send "request more info" to the carrier from a template |
 | Rules | Versioned JSON | The same versioning, plus per-carrier and per-customer rule sets, change approval, and a backtest of a rule change against past invoices before it goes live |
 | Monitoring | None | Straight-through rate, exception rate by check, time to decision, reviewer overrides by check (a sign a rule is too strict), dollars held for duplicates, overbilling and unsupported accessorials |
@@ -107,10 +115,10 @@ In every case the model proposes and the rules decide. A model is never the reas
 | Layer | What runs | Command |
 |---|---|---|
 | Static | Every JavaScript file parses; data files are valid JSON; every demo sample exists; vendor, PO and load references are consistent | `npm run check` |
-| Unit | Parser, dates and money, decision rule, PO ledger, fuel table, carrier audit, format detection, ZIP/XLSX/CSV/EDI readers, statement mapping, OCR on the sample photo and scan | `npm test` |
+| Unit | Parser, dates and money, decision rule, PO ledger, fuel table, carrier audit, format detection, ZIP/XLSX/CSV/EDI readers, statement mapping, OCR on the sample photo and scan; the Netlify mode with two instances sharing one stand-in Blobs store | `npm test` |
 | End to end | A throwaway server with a temporary data folder; every scenario, upload error, reviewer action, rule change, format and server-hardening case through the HTTP API | `npm run verify` |
 
-`npm run test:all` runs all three. A GitHub Actions workflow (`.github/workflows/ci.yml`) runs them on Linux and Windows with Node 20 and 22.
+`npm run test:all` runs all three. A GitHub Actions workflow (`.github/workflows/ci.yml`) runs them on Linux and Windows with Node 20 and 22, then builds the Netlify site.
 
 ## 8. Known limits
 
@@ -118,4 +126,4 @@ In every case the model proposes and the rules decide. A model is never the reas
 - OCR accuracy depends on the image, and is English only.
 - Only the common EDI 210 segments are mapped, and no acknowledgement is sent.
 - The PO ledger only knows this demo's own history; there is no real AP ledger and no PO amendments.
-- One user, local only, no sign-in.
+- No sign-in: local only by default, public when hosted on Netlify. Hosted uploads are limited to 4 MB and each run to the function's 60 seconds.

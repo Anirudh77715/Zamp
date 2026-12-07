@@ -6,7 +6,9 @@ import { ago, dateTime, esc, icon, money, outcomePill, statusPill, STATUS } from
 import { createPipelineScene } from '../three/pipelineScene.js';
 
 const FILTER_KEY = 'ps4-dashboard-filters';
-const MAX_BYTES = 15 * 1024 * 1024;
+// The server says how large an upload may be (15 MB locally, 4 MB on the hosted demo); this is the fallback.
+const DEFAULT_MAX_BYTES = 15 * 1024 * 1024;
+const mbText = (bytes) => `${Math.round(bytes / 1048576)} MB`;
 const EXPECT = { approved: ['Approved', 'expect-approved'], review: ['Review', 'expect-review'], blocked: ['Blocked', 'expect-blocked'] };
 // Check IDs in src/pipeline: DOC-01..02, EXT-01..05, VEN-01..04, DUP-01..03, PO-01..05, AMT-01..07, ACC-01..02,
 // BAL-01, FSC-01 and AUD-01..05. Update this if a check is added or removed.
@@ -28,6 +30,7 @@ export async function mount(root) {
     root.querySelector('#retry').onclick = () => mount(root);
     return;
   }
+  const maxBytes = Number(meta.maxUploadBytes) > 0 ? Number(meta.maxUploadBytes) : DEFAULT_MAX_BYTES;
 
   const filters = { q: '', status: 'all', vendor: 'all', ...JSON.parse(sessionStorage.getItem(FILTER_KEY) || '{}') };
   const groupOf = (s) => s.group || (s.bonus ? 'more' : 'core');
@@ -115,7 +118,7 @@ export async function mount(root) {
         <label class="dropzone" id="dropzone" tabindex="0">
           ${icon('upload', 'icon-lg')}
           <strong>${DROP_TEXT}</strong>
-          <small>PDF · phone photo or scan (JPEG, PNG; read with OCR on this server) · EDI 210 · CSV or Excel statement (one run per row) · up to 15 MB</small>
+          <small>PDF · phone photo or scan (JPEG, PNG; read with OCR on this server) · EDI 210 · CSV or Excel statement (one run per row) · up to ${mbText(maxBytes)}</small>
           <input type="file" id="file" accept="${ACCEPT}" class="sr-only" />
         </label>
         <div class="upload-error" id="upload-error" aria-live="assertive"></div>
@@ -202,7 +205,7 @@ export async function mount(root) {
     if (!file) return;
     // The type is checked on the server from the file's bytes; only empty and oversized files are stopped here.
     if (file.size === 0) return showUploadError(`"${file.name}" is empty.`);
-    if (file.size > MAX_BYTES) return showUploadError(`"${file.name}" is ${(file.size / 1048576).toFixed(1)} MB. The limit is 15 MB.`);
+    if (file.size > maxBytes) return showUploadError(`"${file.name}" is ${(file.size / 1048576).toFixed(1)} MB. The limit is ${mbText(maxBytes)}.`);
     dz.style.pointerEvents = 'none';
     dz.querySelector('strong').innerHTML = `<span class="spinner"></span> Uploading ${esc(file.name)}…`;
     try {

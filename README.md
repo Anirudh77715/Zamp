@@ -21,7 +21,8 @@ Every decision shows the rule that produced it, the values compared and where ea
 | | |
 |---|---|
 | **Run it** | `npm install`, then `npm start`, then open http://127.0.0.1:5180 ([Quick start](#quick-start)) |
-| **Check it** | `npm run test:all`: static checks, 74 unit tests and 146 end-to-end checks on a throwaway server. Your own history is not touched. |
+| **Check it** | `npm run test:all`: static checks, 84 unit tests and 146 end-to-end checks on a throwaway server. Your own history is not touched. |
+| **Host it** | Ready for Netlify: import the repository, and the build settings come from `netlify.toml` ([Deploy to Netlify](#deploy-to-netlify)) |
 | **Demo it** | [5-minute demo script](#5-minute-demo-script). The four required scenarios are the first four cards on the dashboard. |
 | **Why it is built this way** | [docs/DESIGN.md](docs/DESIGN.md): architecture, principles, trade-offs, the path to production, and where AI fits |
 
@@ -50,7 +51,7 @@ Every decision shows the rule that produced it, the values compared and where ea
 | Missing, unreadable or ambiguous information goes to a person | EXT-02 and EXT-03, PO candidates listed but never picked, checks recorded as *not evaluated* instead of passed |
 | A "How this decision was made" explanation | On every run, in plain English, with the deciding checks first |
 | Dashboard with search and filters | Search by vendor, invoice #, run ID or file name; filter by status and vendor |
-| Local persistence | JSON files under `data/`, written atomically |
+| Local persistence | JSON files under `data/`, written atomically (Netlify Blobs when hosted) |
 | Graceful errors | Refused files get a reason (wrong type, too large, damaged); a file that opens badly becomes a review, not a crash |
 | Clear setup, organized code, verified scenarios | [Quick start](#quick-start), [Project layout](#project-layout), [Verification](#verification) |
 
@@ -63,6 +64,7 @@ Every decision shows the rule that produced it, the values compared and where ea
 - **Isolated demo sessions**, so a live demo can be replayed without tripping the duplicate check.
 - **Hardened local server:** content security policy, path checks, strict input validation, upload size limit, clean shutdown.
 - **Static checks and a CI workflow** for Linux and Windows on Node 20 and 22.
+- **Netlify hosting** with the same API code: one function, Netlify Blobs for storage, and safe numbering when several function instances run at once.
 
 ---
 
@@ -89,12 +91,13 @@ The first start processes one "earlier submission" invoice, so the duplicate sce
 | `npm start` | Starts the app on http://127.0.0.1:5180 |
 | `npm run dev` | The same, restarting when a server file changes |
 | `npm run test:all` | Runs `check`, `test` and `verify` in that order |
-| `npm run check` | Static checks: every JavaScript file parses, the data files are valid JSON, every demo sample file exists, and vendor, PO and load references are consistent (99 checks) |
-| `npm test` | Unit tests for the parser, money, dates, normalization, the decision rule, the PO balance ledger, the fuel-index check, the carrier audit, format detection, the ZIP/XLSX, CSV and EDI 210 readers, statement mapping and OCR on the sample photo and scan (74 tests) |
+| `npm run check` | Static checks: every JavaScript file parses, the data files are valid JSON, every demo sample file exists, and vendor, PO and load references are consistent (108 checks) |
+| `npm test` | Unit tests for the parser, money, dates, normalization, the decision rule, the PO balance ledger, the fuel-index check, the carrier audit, format detection, the ZIP/XLSX, CSV and EDI 210 readers, statement mapping, OCR on the sample photo and scan, and the Netlify mode with two function instances sharing one stand-in Blobs store (84 tests) |
 | `npm run verify` | Starts a throwaway server on port 5199 with a temporary data folder. It runs every scenario, upload error, reviewer action, cumulative-PO case, fuel-index case, carrier-audit case, other-format and OCR case, rules change, server-hardening case and persistence check end to end (146 checks). Your own history is not touched. |
 | `npm run refresh-diesel` | Fetches the EIA weekly diesel history page, checks it (at least 52 Monday-dated weeks, plausible prices, not older than the stored data) and updates `src/data/eia_diesel_weekly.json`, keeping the latest 104 weeks. Add `-- --dry-run` to report without writing. This is the only command that goes online. |
 | `npm run make-invoices` | Writes any missing sample PDFs in `demo-invoices/` (pdfkit). Existing files keep their bytes; add `-- --force` to rewrite all. |
 | `npm run make-format-samples` | Writes any missing samples of the other formats in `demo-invoices/`: an EDI 210 file (2 invoices), a CSV and an Excel statement (3 each), a phone photo and a scanned PDF. Existing files are never rewritten. |
+| `npm run build:netlify` | Builds `dist/` for Netlify: the app, the two vendored libraries, the sample files and a `_headers` file with the security headers. Netlify runs it on each deploy. |
 
 Optional environment variables:
 
@@ -102,11 +105,43 @@ Optional environment variables:
 |---|---|---|
 | `PORT` | `5180` | HTTP port |
 | `HOST` | `127.0.0.1` | Bind address. Local only by default. |
-| `STAGE_DELAY_MS` | `550` | Pause between pipeline stages so the live view can be followed. Set it to `0` for instant runs. |
+| `STAGE_DELAY_MS` | `550` | Pause between pipeline stages so the live view can be followed. Set it to `0` for instant runs. Also read on Netlify. |
 | `DATA_DIR` | `./data` | Where runs, uploaded files and rules are stored |
 | `OCR_PSM` | `4` | Tesseract page segmentation mode for photos and scans (4 = one column of text of variable sizes) |
 
 PowerShell example: `$env:PORT=8080; npm start`
+
+---
+
+## Deploy to Netlify
+
+The repository is ready for Netlify. `netlify.toml` holds the build settings, the API runs as one Netlify Function, and runs, uploaded files and rules are kept in Netlify Blobs. No environment variables, API keys or database are needed.
+
+1. Push the project to GitHub. This folder is the repository root.
+2. In Netlify, choose **Add new project → Import an existing project**, connect GitHub and pick the repository.
+3. Keep the build settings Netlify reads from `netlify.toml`: build command `npm run build:netlify`, publish directory `dist`, functions in `netlify/functions`. Node 22 comes from `.nvmrc`. Deploy.
+4. Open the site. The first request processes the "earlier submission" invoice, as the first `npm start` does, so the first page load takes a few seconds longer.
+
+Later pushes to the branch redeploy the site. The Blobs store keeps its history across deploys.
+
+| | Local (`npm start`) | Netlify |
+|---|---|---|
+| Page and sample files | served by `server.js` | `dist/`, built on each deploy, with the same security headers in `dist/_headers` |
+| API | `server.js` | `netlify/functions/api.mjs` at `/api/*`, running the same API code (`src/api.js`) |
+| Storage | JSON files under `data/` | Netlify Blobs store `invoice-desk`: one entry per run and per uploaded file, plus the rules and the counters |
+| Upload limit | 15 MB | 4 MB. Netlify caps a function request at 6 MB, and a file is base64-encoded on the way. |
+| Processing | in the server process | in the function, after it has answered, through `context.waitUntil`. The page polls the run as it does locally. |
+| History | your local `data/` folder | its own history, which starts empty. Local runs are not uploaded. |
+
+Good to know:
+
+- **The site is public.** Anyone with the link can run demos, upload files, record reviewer actions, change the rules and reset the demo history. There is no sign-in. Use fictional files only. If the site should not be open, turn on password protection in the Netlify site settings, if your plan includes it.
+- **Several function instances can run at once.** Run IDs, demo sessions and generated invoice numbers are reserved with conditional writes on one counters entry, so two people clicking at the same moment never get the same number, and every instance reads the same history.
+- **Time limit.** Netlify stops a function after 60 seconds. A run normally takes a few seconds; OCR on the sample photo took about 6 seconds in testing. If a run is cut off anyway, the next request after 90 seconds marks it **failed**, sends it to a person and records the reason in the audit trail. It never stays "processing".
+- **Reset demo data** clears the hosted history and seeds it again. Run numbers continue from where they were, so an old link never opens a different invoice.
+- **Function logs** may show a pdf.js warning that `@napi-rs/canvas` cannot be loaded. It is harmless: reading PDF text and OCR on scanned PDFs do not use it.
+- **Adding a dependency?** Add it to `included_files` in `netlify.toml` too. That list names every file the function loads at run time, so the bundle is complete even where Netlify's file tracing misses something (the OCR WebAssembly and language model, the pdf.js fonts).
+- **Usage.** Each run is a few function calls plus the page's polling. If you share the link widely, keep an eye on the function and Blobs usage in your Netlify account.
 
 ---
 
@@ -286,8 +321,14 @@ The **Rules** page lets you edit the confidence threshold, tolerance %, dollar c
 ## Project layout
 
 ```
-server.js                    HTTP server, REST API, static files (Node built-ins only)
+server.js                    local HTTP server: static files, the API, data/ on disk (Node built-ins only)
+netlify.toml                 Netlify build settings and the files the function needs at run time
+netlify/functions/api.mjs    Netlify Function: the same API at /api/*, stored in Netlify Blobs
 src/
+  api.js                     the REST API, shared by server.js and the Netlify function
+  http.js                    security headers, content security policy, error helpers
+  paths.js                   app and module file paths (also after Netlify bundles the function)
+  netlifyHandler.js          Netlify adapter: Request in, Response out, background work through waitUntil
   intake/detect.js           file type from the bytes; refusals with a reason
   intake/edi210.js           X12 210 reader: envelopes, control numbers, field and line mapping
   intake/statement.js        CSV / Excel statements: header detection, column mapping, one invoice per row
@@ -303,7 +344,8 @@ src/
   pipeline/status.js         current-status and label helpers
   pipeline/decide.js         decision rule + plain-English explanation
   pipeline/run.js            staged runner, audit trail, reviewer actions
-  store.js                   JSON-file persistence (data/runs, data/uploads, rules, meta + demo counters)
+  store.js                   in-memory store, saved locally as JSON files (data/runs, data/uploads, rules, meta + demo counters)
+  blobStore.js               the same store saved in Netlify Blobs, with conditional writes for the counters
   demo/catalog.js            fictional invoice designs, sample files, generated one-click invoices
   demo/invoicePdf.js         pdfkit renderer for the fictional invoice PDFs
   demo/formats.js            EDI 210, CSV and Excel versions of the fictional invoices
@@ -321,35 +363,36 @@ scripts/check.js             static checks (syntax, data files, sample files, re
 scripts/run-tests.js         runs every test/*.test.js with node:test
 scripts/verify-scenarios.js  end-to-end verification
 scripts/refresh-diesel.js    refreshes the EIA snapshot (only when run by hand)
-test/                        unit tests (node:test)
+scripts/build-netlify.js     builds dist/ for Netlify (page, vendored libraries, samples, _headers)
+test/                        unit tests (node:test); test/netlify.test.js runs the Netlify mode
 docs/DESIGN.md               design notes: architecture, trade-offs, production path, where AI fits
 docs/screenshots/            screenshots used in this README
 .github/workflows/ci.yml     check, test and verify on Linux and Windows, Node 20 and 22
 ```
 
-### API (local)
+### API
 
-`GET /api/runs` · `POST /api/runs` (JSON `{demoId}` returns `{id, ids, sessionId}`; or the raw file as the body with `X-File-Name`, any supported format, returns `{id, ids, format}` with one id per invoice in the file) · `GET /api/runs/:id` · `GET /api/runs/:id/po-position` (live PO balance) · `GET /api/runs/:id/file` (the file as received; `/pdf` is kept as an alias) · `GET /api/runs/:id/audit` (JSON download) · `POST /api/runs/:id/actions` · `GET|PUT /api/rules` · `POST /api/rules/reset` · `POST /api/demo/reset` · `GET /api/reference` · `GET /api/health`
+The same API runs locally and on Netlify. `GET /api/meta` (upload limit and whether the app is hosted) · `GET /api/runs` · `POST /api/runs` (JSON `{demoId}` returns `{id, ids, sessionId}`; or the raw file as the body with `X-File-Name`, any supported format, returns `{id, ids, format}` with one id per invoice in the file) · `GET /api/runs/:id` · `GET /api/runs/:id/po-position` (live PO balance) · `GET /api/runs/:id/file` (the file as received; `/pdf` is kept as an alias) · `GET /api/runs/:id/audit` (JSON download) · `POST /api/runs/:id/actions` · `GET|PUT /api/rules` · `POST /api/rules/reset` · `POST /api/demo/reset` · `GET /api/reference` · `GET /api/health`
 
 ### Data and reset
 
-Runs are JSON files in `data/runs/`, and uploaded files are in `data/uploads/` (one per file; the invoices of an EDI file or statement point to the file stored with the first run). Generated demo invoices are stored with their run like any upload. Demo session IDs and generated invoice numbers come from counters in `data/meta.json` and are never reused, and every new number is checked against the history and the sample files. **Reset demo data** on the dashboard clears the history and re-seeds the earlier submission. Deleting the `data/` folder does the same on the next start.
+Runs are JSON files in `data/runs/`, and uploaded files are in `data/uploads/` (one per file; the invoices of an EDI file or statement point to the file stored with the first run). Generated demo invoices are stored with their run like any upload. Demo session IDs and generated invoice numbers come from counters in `data/meta.json` and are never reused, and every new number is checked against the history and the sample files. **Reset demo data** on the dashboard clears the history and re-seeds the earlier submission. Deleting the `data/` folder does the same on the next start. On Netlify the same records are entries in the Blobs store `invoice-desk` (`runs/<id>`, `uploads/<id>.<ext>`, `rules`, `meta`).
 
 ---
 
 ## Security and privacy
 
-This is a local demo, but it is built not to be a liability on the machine it runs on.
+This is a demo, but it is built not to be a liability where it runs.
 
-- **Local only by default.** The server binds to 127.0.0.1 and warns at start if `HOST` is set to anything else. There is no sign-in, so do not expose it to a network.
-- **Nothing leaves the machine.** Processing, OCR included, runs on this computer. The only command that goes online is `npm run refresh-diesel`, and only when you run it.
-- **Browser protections.** The page is sent with a content security policy (scripts only from this server, plus the import map by its hash), `nosniff`, `no-referrer` and a restrictive permissions policy. All values shown in the page are escaped.
-- **Input limits.** Uploads are capped at 15 MB and JSON bodies at 16 KB. Static file paths are checked to stay inside their folder (`public/`, `demo-invoices/` and the two vendored libraries). Rule changes are validated field by field and refused with a reason.
+- **Local only by default.** The server binds to 127.0.0.1 and warns at start if `HOST` is set to anything else. There is no sign-in, so do not expose it to a network. The Netlify version is public by design (see [Deploy to Netlify](#deploy-to-netlify)), so put only fictional files into it.
+- **No outside services while processing.** Locally, processing, OCR included, runs on this computer. On Netlify it runs in the site's own function, and files are stored only in the site's Blobs store. The only command that goes online is `npm run refresh-diesel`, and only when you run it.
+- **Browser protections.** The page is sent with a content security policy (scripts only from this site, plus the import map by its hash), `nosniff`, `no-referrer` and a restrictive permissions policy, locally and on Netlify. All values shown in the page are escaped.
+- **Input limits.** Uploads are capped at 15 MB (4 MB on Netlify) and JSON bodies at 16 KB. Static file paths are checked to stay inside their folder (`public/`, `demo-invoices/` and the two vendored libraries). Rule changes are validated field by field and refused with a reason.
 - **Files are typed by content.** The file type comes from its bytes, not its name or the browser's claim. Uploaded files are served back with a safe download name.
 
 ## Verification
 
-Last run of `npm run test:all`: `npm run check` **99/99**, `npm test` **74/74**, `npm run verify` **146/146**. The end-to-end run covers:
+Last run of `npm run test:all`: `npm run check` **108/108**, `npm test` **84/84**, `npm run verify` **146/146**. The end-to-end run covers:
 
 - the seed run;
 - the four required scenarios and the vendor-on-hold bonus;
@@ -371,6 +414,12 @@ Last run of `npm run test:all`: `npm run check` **99/99**, `npm test` **74/74**,
 
 The scenarios were also run by hand in the browser at desktop and phone widths. That pass covered the one-click demos, upload by drag and drop, the reviewer actions and the audit trail.
 
+The Netlify mode was checked three ways:
+
+- **`test/netlify.test.js`** (part of `npm test`) runs two API instances over one shared stand-in for Netlify Blobs: the history seeded once, simultaneous demo clicks getting different run IDs, a run polled from the other instance, a duplicate upload blocked and its file served back, the EDI sibling runs, the 4 MB limit, rules and reviewer actions shared between instances, a cut-off run marked failed and sent to review, and a reset that keeps the numbering.
+- **The real function bundle**, built with Netlify's bundler (`@netlify/zip-it-and-ship-it` 16.7), was unzipped outside the project and called the way Netlify calls it: the Blobs client, pdf.js, pdfkit and OCR (photo and scanned PDF) all load from the bundle, and the demo, split-PO, OCR and Excel statement runs give the expected decisions.
+- **In the browser**, against a local stand-in that serves `dist/` and sends `/api/*` to the Netlify handler: seeding, the 4 MB upload text, and a live Amount mismatch run ending in **Needs human review**.
+
 ## Limitations
 
 - **OCR is a first read, not a final one.** Accuracy depends on the photo (light, angle, focus, resolution). Every OCR run goes to a person by default, and values are never corrected. English only; up to 3 pages per scanned PDF; HEIC photos must be exported as JPEG first.
@@ -380,5 +429,6 @@ The scenarios were also run by hand in the browser at desktop and phone widths. 
 - The PO balance comes only from runs in this demo's own history. There is no real AP ledger, PO amendments are not modeled (a reviewer override with a reason stands in for one), and all amounts are USD.
 - The diesel index is a stored snapshot. A pickup newer than its latest week is not evaluated until `npm run refresh-diesel` is run. Vendor fuel tables use one simple band shape (percent of linehaul); real contracts also use cents per mile and other indexes.
 - The load documents are structured records in a sample TMS file, not scanned BOL or POD images, and each invoice is matched to one load. A real audit would also read the documents themselves and handle multi-stop and consolidated loads.
-- Single-user, local-only demo with no authentication. The reviewer name is free text.
+- No authentication: local only by default, and open to anyone with the link on Netlify. The reviewer name is free text.
+- On Netlify, uploads are limited to 4 MB and a run must finish within the function's 60-second limit. Netlify Blobs is a key-value store, not a database: a new function instance reads the whole history once, which suits a demo's hundreds of runs, not a real AP volume.
 - Sample data is fictional, except the public EIA diesel prices. Nothing is sent to any external system, and no payment is ever made.

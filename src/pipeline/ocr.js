@@ -6,15 +6,13 @@
 // Skew: a phone photo is rarely straight, so word positions are de-rotated (median baseline angle) before
 // grouping into lines; the evidence boxes stay on the original image.
 
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getDocument, OPS, Util } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { buildLines } from './extract.js';
 import { encodePng } from '../intake/image.js';
+import { fromModules, STANDARD_FONTS_URL } from '../paths.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LANG_PATH = path.join(__dirname, '..', '..', 'node_modules', '@tesseract.js-data', 'eng', '4.0.0_best_int');
-const STANDARD_FONTS = pathToFileURL(path.join(__dirname, '..', '..', 'node_modules', 'pdfjs-dist', 'standard_fonts') + path.sep).href;
+const LANG_PATH = fromModules('@tesseract.js-data', 'eng', '4.0.0_best_int');
+const STANDARD_FONTS = STANDARD_FONTS_URL;
 const OCR_TIMEOUT_MS = 120000;
 const MAX_OCR_PAGES = 3;
 const LETTER_WIDTH = 612;

@@ -1,0 +1,226 @@
+{
+  "_notice": "FICTIONAL SAMPLE DATABASE for the PS-4 case study demo. These vendors are invented. No real company, bank account or accounting system is represented.",
+  "vendors": [
+    {
+      "vendorId": "V-1001",
+      "name": "Prairie Line Trucking LLC",
+      "aliases": [
+        "Prairie Line Trucking"
+      ],
+      "status": "Active",
+      "category": "Truckload carrier (dry van)",
+      "paymentTerms": "Net 30",
+      "currency": "USD",
+      "remitTo": "PO Box 4417, Amarillo, TX 79105",
+      "taxIdMasked": "**-***4417",
+      "bankDetailsVerified": true,
+      "accessorialSchedule": {
+        "detention": {
+          "rate": 75,
+          "unit": "hour",
+          "maxQty": 4,
+          "note": "After 2 free hours",
+          "freeHours": 2
+        },
+        "layover": {
+          "rate": 300,
+          "unit": "day",
+          "maxQty": 2
+        },
+        "tonu": {
+          "rate": 250,
+          "unit": "event",
+          "maxQty": 1
+        },
+        "lumper": {
+          "rate": 200,
+          "unit": "event",
+          "maxQty": 1,
+          "note": "Reimbursed at cost, receipt required"
+        }
+      },
+      "fuelSurcharge": {
+        "basis": "percent_of_linehaul",
+        "index": "EIA weekly U.S. No 2 diesel retail price",
+        "indexWeek": "Monday on or before the pickup date",
+        "anchorPrice": 5.9,
+        "anchorPct": 15,
+        "stepPrice": 0.05,
+        "stepPct": 0.5,
+        "minPct": 0,
+        "note": "Fictional contract table"
+      }
+    },
+    {
+      "vendorId": "V-1002",
+      "name": "Harborview Drayage Inc.",
+      "aliases": [
+        "Harborview Drayage"
+      ],
+      "status": "Active",
+      "category": "Port drayage",
+      "paymentTerms": "Net 15",
+      "currency": "USD",
+      "remitTo": "1650 Terminal Way, Suite 210, Long Beach, CA 90813",
+      "taxIdMasked": "**-***2093",
+      "bankDetailsVerified": true,
+      "accessorialSchedule": {
+        "chassis": {
+          "rate": 45,
+          "unit": "day",
+          "maxQty": 5
+        },
+        "detention": {
+          "rate": 85,
+          "unit": "hour",
+          "maxQty": 3,
+          "note": "Port wait time after 1 free hour",
+          "freeHours": 1
+        },
+        "pre_pull": {
+          "rate": 150,
+          "unit": "event",
+          "maxQty": 1
+        },
+        "storage": {
+          "rate": 60,
+          "unit": "day",
+          "maxQty": 3
+        }
+      },
+      "fuelSurcharge": {
+        "basis": "percent_of_linehaul",
+        "index": "EIA weekly U.S. No 2 diesel retail price",
+        "indexWeek": "Monday on or before the pickup date",
+        "anchorPrice": 6.1,
+        "anchorPct": 18,
+        "stepPrice": 0.05,
+        "stepPct": 0.5,
+        "minPct": 0,
+        "note": "Fictional contract table"
+      }
+    },
+    {
+      "vendorId": "V-1003",
+      "name": "Summit Cold Chain Carriers",
+      "aliases": [
+        "Summit Cold Chain"
+      ],
+      "status": "Active",
+      "category": "Refrigerated truckload",
+      "paymentTerms": "Net 30",
+      "currency": "USD",
+      "remitTo": "8800 Ridge Freight Blvd, Denver, CO 80239",
+      "taxIdMasked": "**-***1184",
+      "bankDetailsVerified": true,
+      "accessorialSchedule": {
+        "detention": {
+          "rate": 80,
+          "unit": "hour",
+          "maxQty": 4,
+          "note": "After 2 free hours",
+          "freeHours": 2
+        },
+        "stop_off": {
+          "rate": 100,
+          "unit": "stop",
+          "maxQty": 2
+        },
+        "layover": {
+          "rate": 350,
+          "unit": "day",
+          "maxQty": 1
+        }
+      },
+      "fuelSurcharge": {
+        "basis": "percent_of_linehaul",
+        "index": "EIA weekly U.S. No 2 diesel retail price",
+        "indexWeek": "Monday on or before the pickup date",
+        "anchorPrice": 5.9,
+        "anchorPct": 14,
+        "stepPrice": 0.05,
+        "stepPct": 0.5,
+        "minPct": 0,
+        "note": "Fictional contract table"
+      }
+    },
+    {
+      "vendorId": "V-1004",
+      "name": "Bayou Crossdock & Cartage LLC",
+      "aliases": [
+        "Bayou Crossdock and Cartage",
+        "Bayou Crossdock & Cartage"
+      ],
+      "status": "Active",
+      "category": "LTL / final-mile cartage",
+      "paymentTerms": "Net 30",
+      "currency": "USD",
+      "remitTo": "310 Levee Industrial Dr, Baton Rouge, LA 70805",
+      "taxIdMasked": "**-***5560",
+      "bankDetailsVerified": true,
+      "accessorialSchedule": {
+        "liftgate": {
+          "rate": 95,
+          "unit": "event",
+          "maxQty": 2
+        },
+        "inside_delivery": {
+          "rate": 125,
+          "unit": "event",
+          "maxQty": 1
+        },
+        "detention": {
+          "rate": 70,
+          "unit": "hour",
+          "maxQty": 3,
+          "note": "After 1 free hour",
+          "freeHours": 1
+        }
+      },
+      "fuelSurcharge": {
+        "basis": "percent_of_linehaul",
+        "index": "EIA weekly U.S. No 2 diesel retail price",
+        "indexWeek": "Monday on or before the pickup date",
+        "anchorPrice": 5.65,
+        "anchorPct": 14,
+        "stepPrice": 0.05,
+        "stepPct": 0.5,
+        "minPct": 0,
+        "note": "Fictional contract table"
+      }
+    },
+    {
+      "vendorId": "V-1005",
+      "name": "Redrock Intermodal Partners",
+      "aliases": [
+        "Redrock Intermodal"
+      ],
+      "status": "On hold",
+      "statusReason": "W-9 expired 2026-10-31; payments on hold until a new W-9 is on file",
+      "category": "Intermodal rail",
+      "paymentTerms": "Net 45",
+      "currency": "USD",
+      "remitTo": "77 Railyard Ave, Phoenix, AZ 85009",
+      "taxIdMasked": "**-***3041",
+      "bankDetailsVerified": true,
+      "accessorialSchedule": {
+        "storage": {
+          "rate": 75,
+          "unit": "day",
+          "maxQty": 3
+        }
+      },
+      "fuelSurcharge": {
+        "basis": "percent_of_linehaul",
+        "index": "EIA weekly U.S. No 2 diesel retail price",
+        "indexWeek": "Monday on or before the pickup date",
+        "anchorPrice": 5.9,
+        "anchorPct": 12,
+        "stepPrice": 0.05,
+        "stepPct": 0.5,
+        "minPct": 0,
+        "note": "Fictional contract table"
+      }
+    }
+  ]
+}

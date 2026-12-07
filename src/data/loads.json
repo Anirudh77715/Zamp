@@ -1,0 +1,107 @@
+{
+  "_notice": "FICTIONAL sample TMS records for the PS-4 demo: one record per load, holding the rate confirmation, bill of lading (BOL) and proof of delivery (POD) the carrier audit checks (AUD-01 to AUD-05) compare with the invoice. Every company, person, facility and number here is invented. Times are local facility times.",
+  "loads": [
+    {
+      "loadRef": "LD-88412",
+      "vendorId": "V-1001",
+      "poNumber": "PO-2026-04817",
+      "mode": "FTL dry van",
+      "rateConfirmation": { "number": "RC-88412", "status": "signed", "signedAt": "2026-11-16", "signedBy": "M. Reyes (Prairie Line dispatch)", "linehaul": 2850.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": { "detention": { "freeHours": 2 } } },
+      "bol": { "number": "BOL-88412", "shipDate": "2026-11-18", "shipper": "Cobalt Ridge DC Dallas, Dallas, TX", "consignee": "Cobalt Ridge Crossdock, Memphis, TN", "pieces": 22, "packaging": "pallets", "weightLb": 38400, "pickup": { "arrived": "2026-11-18T06:30", "departed": "2026-11-18T10:00" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "J. Ortiz", "deliveredAt": "2026-11-19T13:35", "piecesDelivered": 22, "exceptions": [], "delivery": { "arrived": "2026-11-19T10:05", "departed": "2026-11-19T13:35" } }
+    },
+    {
+      "loadRef": "CN-MSKU7731042",
+      "vendorId": "V-1002",
+      "poNumber": "PO-2026-04822",
+      "mode": "Port drayage, 40' container",
+      "rateConfirmation": { "number": "RC-77120", "status": "signed", "signedAt": "2026-11-06", "signedBy": "Harborview ops desk", "linehaul": 1180.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": { "chassis": {} } },
+      "bol": { "number": "DO-MSKU7731042", "shipDate": "2026-11-09", "shipper": "Pier T container terminal, Long Beach, CA", "consignee": "Cobalt Ridge DC Ontario, Ontario, CA", "pieces": 1, "packaging": "container", "weightLb": 41200, "pickup": { "arrived": "2026-11-09T06:15", "departed": "2026-11-09T06:40" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "K. Lam", "deliveredAt": "2026-11-09T11:20", "piecesDelivered": 1, "exceptions": [], "delivery": { "arrived": "2026-11-09T10:30", "departed": "2026-11-09T11:20" } },
+      "chassis": { "outGate": "2026-11-09T06:40", "inGate": "2026-11-10T15:20" }
+    },
+    {
+      "loadRef": "LD-90155",
+      "vendorId": "V-1003",
+      "poNumber": "PO-2026-04839",
+      "mode": "FTL reefer",
+      "rateConfirmation": { "number": "RC-90155", "status": "signed", "signedAt": "2026-11-11", "signedBy": "Summit billing desk", "linehaul": 3900.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": { "detention": { "freeHours": 2 } } },
+      "bol": { "number": "BOL-90155", "shipDate": "2026-11-20", "shipper": "High Plains Produce Co-op (demo), Greeley, CO", "consignee": "Cobalt Ridge Cold Store, Kansas City, MO", "pieces": 20, "packaging": "pallets", "weightLb": 42000, "pickup": { "arrived": "2026-11-20T05:00", "departed": "2026-11-20T09:00" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "T. Becker", "deliveredAt": "2026-11-21T08:15", "piecesDelivered": 20, "exceptions": [], "delivery": { "arrived": "2026-11-21T07:20", "departed": "2026-11-21T08:15" } }
+    },
+    {
+      "loadRef": "IM-55120",
+      "vendorId": "V-1005",
+      "poNumber": "PO-2026-04870",
+      "mode": "Intermodal, 53' container",
+      "rateConfirmation": { "number": "RC-55120", "status": "signed", "signedAt": "2026-11-17", "signedBy": "Redrock intermodal desk", "linehaul": 2640.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": {} },
+      "bol": { "number": "BOL-55120", "shipDate": "2026-11-19", "shipper": "Phoenix rail ramp, Phoenix, AZ", "consignee": "Chicago rail ramp, Chicago, IL", "pieces": 1, "packaging": "container", "weightLb": 39800, "pickup": { "arrived": "2026-11-19T07:45", "departed": "2026-11-19T08:05" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "D. Novak", "deliveredAt": "2026-11-22T14:10", "piecesDelivered": 1, "exceptions": [], "delivery": { "arrived": "2026-11-22T13:40", "departed": "2026-11-22T14:10" } }
+    },
+    {
+      "loadRef": "CN-TGHU5528190",
+      "vendorId": "V-1002",
+      "poNumber": "PO-2026-04878",
+      "mode": "Port drayage, 40' container",
+      "rateConfirmation": { "number": "RC-77954", "status": "signed", "signedAt": "2026-10-31", "signedBy": "Harborview ops desk", "linehaul": 1240.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": {} },
+      "bol": { "number": "DO-TGHU5528190", "shipDate": "2026-11-03", "shipper": "Pier T container terminal, Long Beach, CA", "consignee": "Cobalt Ridge DC Fontana, Fontana, CA", "pieces": 1, "packaging": "container", "weightLb": 40100, "pickup": { "arrived": "2026-11-03T06:05", "departed": "2026-11-03T06:30" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "A. Shah", "deliveredAt": "2026-11-03T12:40", "piecesDelivered": 1, "exceptions": [], "delivery": { "arrived": "2026-11-03T11:55", "departed": "2026-11-03T12:40" } },
+      "chassis": { "outGate": "2026-11-03T06:30", "inGate": "2026-11-03T16:10" }
+    },
+    {
+      "loadRef": "LD-92040",
+      "vendorId": "V-1003",
+      "poNumber": "PO-2026-04881",
+      "mode": "FTL reefer",
+      "rateConfirmation": { "number": "RC-92040", "status": "signed", "signedAt": "2026-11-14", "signedBy": "Summit billing desk", "linehaul": 2400.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": { "detention": { "freeHours": 2 } } },
+      "bol": { "number": "BOL-92040", "shipDate": "2026-11-17", "shipper": "High Plains Produce Co-op (demo), Greeley, CO", "consignee": "Cobalt Ridge Cold Store, Omaha, NE", "pieces": 18, "packaging": "pallets", "weightLb": 36500, "pickup": { "arrived": "2026-11-17T05:30", "departed": "2026-11-17T07:10" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "L. Petrov", "deliveredAt": "2026-11-18T14:20", "piecesDelivered": 18, "exceptions": [], "delivery": { "arrived": "2026-11-18T09:50", "departed": "2026-11-18T14:20" } }
+    },
+    {
+      "loadRef": "LD-92277",
+      "vendorId": "V-1003",
+      "poNumber": "PO-2026-04884",
+      "mode": "FTL reefer",
+      "rateConfirmation": { "number": "RC-92277", "status": "signed", "signedAt": "2026-11-25", "signedBy": "Summit billing desk", "linehaul": 2100.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": {} },
+      "bol": { "number": "BOL-92277", "shipDate": "2026-12-01", "shipper": "High Plains Produce Co-op (demo), Greeley, CO", "consignee": "Cobalt Ridge Cold Store, Sioux Falls, SD", "pieces": 16, "packaging": "pallets", "weightLb": 33900, "pickup": { "arrived": "2026-12-01T06:00", "departed": "2026-12-01T07:30" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "S. Moreno", "deliveredAt": "2026-12-02T10:05", "piecesDelivered": 16, "exceptions": [], "delivery": { "arrived": "2026-12-02T09:20", "departed": "2026-12-02T10:05" } }
+    },
+    {
+      "loadRef": "LD-93118",
+      "vendorId": "V-1001",
+      "poNumber": "PO-2026-04887",
+      "mode": "FTL dry van",
+      "rateConfirmation": { "number": "RC-93118", "status": "signed", "signedAt": "2026-11-23", "signedBy": "M. Reyes (Prairie Line dispatch)", "linehaul": 1700.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": {}, "note": "Spot rate agreed after the PO estimate was raised." },
+      "bol": { "number": "BOL-93118", "shipDate": "2026-11-24", "shipper": "Cobalt Ridge DC Fort Worth, Fort Worth, TX", "consignee": "Prairie Home Goods (demo), Tulsa, OK", "pieces": 19, "packaging": "pallets", "weightLb": 31200, "pickup": { "arrived": "2026-11-24T07:00", "departed": "2026-11-24T08:20" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "B. Ward", "deliveredAt": "2026-11-24T15:10", "piecesDelivered": 19, "exceptions": [], "delivery": { "arrived": "2026-11-24T14:20", "departed": "2026-11-24T15:10" } }
+    },
+    {
+      "loadRef": "LD-93305",
+      "vendorId": "V-1003",
+      "poNumber": "PO-2026-04890",
+      "mode": "FTL reefer",
+      "rateConfirmation": { "number": "RC-93305", "status": "signed", "signedAt": "2026-11-25", "signedBy": "Summit billing desk", "linehaul": 1450.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": { "detention": { "freeHours": 2 } } },
+      "bol": { "number": "BOL-93305", "shipDate": "2026-11-30", "shipper": "High Plains Produce Co-op (demo), Greeley, CO", "consignee": "Cobalt Ridge Cold Store, Cheyenne, WY", "pieces": 14, "packaging": "pallets", "weightLb": 27400, "pickup": { "arrived": "2026-11-30T06:00", "departed": "2026-11-30T07:15" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "P. Duarte", "deliveredAt": "2026-11-30T11:30", "piecesDelivered": 14, "exceptions": [], "delivery": { "arrived": "2026-11-30T08:10", "departed": "2026-11-30T11:30" } }
+    },
+    {
+      "loadRef": "CN-MRKU4410277",
+      "vendorId": "V-1002",
+      "poNumber": "PO-2026-04893",
+      "mode": "Port drayage, 40' container",
+      "rateConfirmation": { "number": "RC-78310", "status": "signed", "signedAt": "2026-10-29", "signedBy": "Harborview ops desk", "linehaul": 1320.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": {} },
+      "bol": { "number": "DO-MRKU4410277", "shipDate": "2026-11-24", "shipper": "Pier T container terminal, Long Beach, CA", "consignee": "Cobalt Ridge DC Riverside, Riverside, CA", "pieces": 1, "packaging": "container", "weightLb": 38800, "pickup": { "arrived": "2026-11-24T06:20", "departed": "2026-11-24T06:45" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "N. Okafor", "deliveredAt": "2026-11-24T11:05", "piecesDelivered": 1, "exceptions": [], "delivery": { "arrived": "2026-11-24T10:25", "departed": "2026-11-24T11:05" } },
+      "chassis": { "outGate": "2026-11-24T06:45", "inGate": "2026-11-24T15:30" }
+    },
+    {
+      "loadRef": "LD-93460",
+      "vendorId": "V-1001",
+      "poNumber": "PO-2026-04896",
+      "mode": "FTL dry van",
+      "rateConfirmation": { "number": "RC-93460", "status": "signed", "signedAt": "2026-11-24", "signedBy": "M. Reyes (Prairie Line dispatch)", "linehaul": 1280.0, "fuel": { "basis": "fsc_table", "text": "Carrier FSC table on the EIA weekly diesel price" }, "accessorials": {} },
+      "bol": { "number": "BOL-93460", "shipDate": "2026-11-25", "shipper": "Cobalt Ridge DC Dallas, Dallas, TX", "consignee": "Bayou State Hardware (demo), Shreveport, LA", "pieces": 24, "packaging": "pallets", "weightLb": 35100, "pickup": { "arrived": "2026-11-25T06:45", "departed": "2026-11-25T08:00" }, "notedAccessorials": [] },
+      "pod": { "status": "signed", "receivedBy": "R. Delgado", "deliveredAt": "2026-11-25T13:40", "piecesDelivered": 22, "exceptions": ["2 of 24 pallets refused at delivery: crushed cartons (OS&D report OSD-5521)"], "delivery": { "arrived": "2026-11-25T12:50", "departed": "2026-11-25T13:40" } }
+    }
+  ]
+}

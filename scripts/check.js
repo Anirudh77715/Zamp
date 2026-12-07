@@ -22,7 +22,7 @@ const walk = (dir, keep) =>
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 
 // 1. JavaScript syntax (node --check), server and browser code alike.
-const jsFiles = [path.join(ROOT, 'server.js'), ...['src', 'public/js', 'scripts', 'test'].flatMap((d) => walk(path.join(ROOT, d), (n) => /\.m?js$/.test(n)))];
+const jsFiles = [path.join(ROOT, 'server.js'), ...['src', 'public/js', 'scripts', 'test', 'netlify/functions'].flatMap((d) => walk(path.join(ROOT, d), (n) => /\.m?js$/.test(n)))];
 for (const file of jsFiles) {
   const r = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   checked++;

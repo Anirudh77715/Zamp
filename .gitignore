@@ -1,6 +1,10 @@
 node_modules/
 # Local run history, uploads and saved rules (created on first start; re-seeded when empty).
-data/
+# Anchored to the project root so src/data/ (the fictional reference data the app needs) is kept.
+/data/
+# Netlify build output and local Netlify CLI state.
+dist/
+.netlify/
 *.log
 *.tmp
 .env

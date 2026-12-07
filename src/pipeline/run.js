@@ -42,6 +42,20 @@ export function summarize(run) {
   };
 }
 
+/**
+ * Marks a run whose processing was cut off (server stopped, hosting time limit) as failed and routed to review, so
+ * nothing looks approved by accident. Mutates the run; the caller saves it.
+ */
+export function interruptRun(run, message) {
+  run.status = 'failed';
+  run.error = message;
+  run.decision = run.decision || { outcome: 'review', label: OUTCOME_LABELS.review, reasons: [], blocking: [], reviewing: [], rule: DECISION_RULE, decidedAt: nowIso(), rulesVersion: run.rulesVersion };
+  run.explanation = run.explanation || { headline: 'Processing was interrupted before a decision was made, so the invoice needs a person to review it.', steps: [] };
+  for (const s of run.stages) if (s.status === 'running' || s.status === 'pending') s.status = 'skipped';
+  run.audit.push({ at: nowIso(), actor: 'system', type: 'error', message, details: null });
+  return run;
+}
+
 export function createRunner({ store, reference, delayMs = 550 }) {
   let queue = Promise.resolve();
 

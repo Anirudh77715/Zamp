@@ -1,0 +1,308 @@
+{
+  "_notice": "Fictional demo invoices for the PS-4 case study. Static sample PDFs are written by scripts/make-demo-invoices.js; one-click runs marked mode=generated create a fresh fictional invoice (new invoice number, today's date) in an isolated demo session on every click.",
+  "seed": {
+    "id": "seed-original-hvd-77120",
+    "file": "HVD-77120_harborview_original.pdf",
+    "title": "Earlier submission: Harborview Drayage HVD-77120",
+    "description": "Processed automatically when the demo history is empty, so the duplicate scenario has an earlier run to link to."
+  },
+  "groups": [
+    {
+      "id": "core",
+      "title": "Core cases",
+      "description": "The four cases from the PS-4 brief."
+    },
+    {
+      "id": "logistics",
+      "title": "Logistics cases",
+      "description": "Tolerance, accessorials, fuel vs the EIA diesel index, and a PO billed in parts."
+    },
+    {
+      "id": "carrier",
+      "title": "Carrier audit",
+      "description": "The invoice against the load documents in the (fictional) TMS: rate confirmation, bill of lading, proof of delivery and accessorial proof."
+    },
+    {
+      "id": "formats",
+      "title": "Other formats",
+      "description": "The same checks on invoices that arrive as EDI 210, carrier statements (CSV or Excel), phone photos and scans."
+    },
+    {
+      "id": "more",
+      "title": "More",
+      "description": "Extra checks on the vendor master."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "happy-path",
+      "group": "core",
+      "mode": "generated",
+      "file": "PLT-58213_prairie-line_happy-path.pdf",
+      "title": "Happy path",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "Valid vendor, open PO, freight + fuel within tolerance, detention on the contract schedule.",
+      "why": "Freight + fuel are $3.70 over PO-2026-04817, inside the $65.55 tolerance. Fuel is 15.13% of linehaul; Prairie Line's fuel table gives 15.0% for EIA diesel at $5.937 (week of 11/16, the pickup week), within the 0.25-point tolerance. Detention (1.5 h × $75) is on the contract schedule. Every click gets a new invoice number in its own demo session, so replays are not duplicates. The carrier audit finds a signed rate confirmation at $2,850.00, a BOL ship date matching the pickup, a clean signed POD, and POD times that support the 1.5 h of detention.",
+      "expected": "approved"
+    },
+    {
+      "id": "duplicate",
+      "group": "core",
+      "mode": "static",
+      "file": "HVD-77120_harborview_resubmitted.pdf",
+      "title": "Duplicate",
+      "vendor": "Harborview Drayage Inc.",
+      "description": "Vendor resubmits invoice HVD-77120, which was already processed in an earlier run.",
+      "why": "Resubmits invoice HVD-77120 in the main history. The seeded earlier run already holds that vendor + invoice number, so DUP-01 blocks it and links to the earlier run.",
+      "expected": "blocked"
+    },
+    {
+      "id": "amount-mismatch",
+      "group": "core",
+      "mode": "generated",
+      "file": "SCC-2026-1184_summit-cold-chain_over-po.pdf",
+      "title": "Amount mismatch",
+      "vendor": "Summit Cold Chain Carriers",
+      "description": "Linehaul and fuel billed above the PO. The difference is larger than the configured tolerance.",
+      "why": "Linehaul + fuel are $399.00 over PO-2026-04839; the tolerance allows only $88.92, so AMT-05 sends it to a reviewer. The signed rate confirmation agreed $3,900.00 linehaul, so AUD-02 flags the $350.00 linehaul overbill too.",
+      "expected": "review"
+    },
+    {
+      "id": "missing-info",
+      "group": "core",
+      "mode": "generated",
+      "file": "bayou-crossdock_missing-invoice-number.pdf",
+      "title": "Missing / unclear info",
+      "vendor": "Bayou Crossdock & Cartage LLC",
+      "description": "Invoice number left blank and the last digit of the PO number is smudged. Two open POs could fit.",
+      "why": "The invoice number is blank and the PO's last digit is smudged. Two open POs could fit, so the app lists both and asks a person instead of picking one. No load number is printed either, so no delivery proof can be pulled (AUD-01).",
+      "expected": "review"
+    },
+    {
+      "id": "fuel-within-tolerance",
+      "group": "logistics",
+      "mode": "generated",
+      "file": "HVD-77954_harborview_fuel-within-tolerance.pdf",
+      "title": "Fuel slightly over PO",
+      "vendor": "Harborview Drayage Inc.",
+      "description": "Fuel billed above the PO estimate, because diesel rose; it matches the carrier's fuel table for the pickup week.",
+      "why": "Fuel is $241.80 against the 18% estimate of $223.20 on PO-2026-04878 (+$18.60, inside the $29.26 tolerance). Pickup was 11/03; EIA diesel for the week of 11/02 was $6.292, so Harborview's fuel table gives 19.5% = $241.80 exactly (FSC-01 pass). Approved.",
+      "expected": "approved"
+    },
+    {
+      "id": "detention-within-schedule",
+      "group": "logistics",
+      "mode": "generated",
+      "file": "SCC-2026-1207_summit-cold-chain_detention-within-schedule.pdf",
+      "title": "Detention on contract",
+      "vendor": "Summit Cold Chain Carriers",
+      "description": "Freight and fuel match the PO exactly; 2.5 h of detention is billed at the contract rate.",
+      "why": "Freight + fuel match PO-2026-04881 exactly, and fuel is 14% = Summit's table rate for EIA diesel at $5.937 (week of 11/16). Detention is 2.5 h × $80 = $200, within Summit's $80/h rate and 4 h maximum. It is checked against the vendor contract, not the PO, and does not use PO balance.",
+      "expected": "approved"
+    },
+    {
+      "id": "fuel-above-index",
+      "group": "logistics",
+      "mode": "generated",
+      "file": "SCC-2026-1219_summit-cold-chain_fuel-above-index.pdf",
+      "title": "Fuel above diesel index",
+      "vendor": "Summit Cold Chain Carriers",
+      "description": "The invoice matches the PO exactly, but the fuel rate is above the carrier's table for that week's real EIA diesel price.",
+      "why": "Fuel is $294.00 (14%), exactly the PO-2026-04884 estimate, so AMT-05 passes. But pickup was 12/01: EIA diesel for the week of 11/30 was $5.474, so Summit's fuel table gives 9.5% = $199.50. Fuel is $94.50 above the table, beyond the 0.25-point tolerance, so FSC-01 sends it to a reviewer.",
+      "expected": "review"
+    },
+    {
+      "id": "split-po-overrun",
+      "group": "logistics",
+      "mode": "generated",
+      "file": "PLT-58301_prairie-line_split-po-part-1.pdf",
+      "files": [
+        "PLT-58301_prairie-line_split-po-part-1.pdf",
+        "PLT-58302_prairie-line_split-po-part-2.pdf"
+      ],
+      "title": "Split PO overrun",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "Two partial invoices against PO-2026-04817 ($3,277.50). Each fits the PO on its own; together they exceed it.",
+      "why": "Part 1 bills $1,611.00 of PO-covered charges and is approved. Part 2 bills $1,842.00; together that is $3,453.00, $175.50 over the PO ($109.95 beyond tolerance), so BAL-01 sends part 2 to review with a link to part 1. Each $112.50 detention line is checked against the contract separately.",
+      "expected": "review",
+      "runs": [
+        {
+          "part": "part 1 of 2",
+          "expected": "approved"
+        },
+        {
+          "part": "part 2 of 2",
+          "expected": "review"
+        }
+      ]
+    },
+    {
+      "id": "rate-con-overbill",
+      "group": "carrier",
+      "mode": "generated",
+      "file": "PLT-58377_prairie-line_linehaul-above-rate-con.pdf",
+      "title": "Linehaul above rate confirmation",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "Fits under the PO, but bills the PO estimate instead of the lower spot rate on the signed rate confirmation.",
+      "why": "PO-2026-04887 estimated $1,850.00 linehaul, so AMT-05 passes. The signed rate confirmation RC-93118 agreed $1,700.00. The invoice bills $150.00 above it, plus $18.75 of fuel on that difference, so AUD-02 sends it to a reviewer.",
+      "expected": "review"
+    },
+    {
+      "id": "detention-unsupported",
+      "group": "carrier",
+      "mode": "generated",
+      "file": "SCC-2026-1226_summit-cold-chain_detention-not-on-pod.pdf",
+      "title": "Detention not on POD",
+      "vendor": "Summit Cold Chain Carriers",
+      "description": "3 h of detention billed at the contract rate, but the POD times support only 1.5 h.",
+      "why": "Detention 3 h × $80 is on Summit's schedule and under the cap, so ACC-01 and ACC-02 pass. But the POD shows the truck at the receiver from 08:10 to 11:30 (3 h 20 min); minus 2 free hours and rounded up to 15 min, that is 1.5 h. $120.00 is not supported, so AUD-05 sends it to a reviewer.",
+      "expected": "review"
+    },
+    {
+      "id": "pickup-date-mismatch",
+      "group": "carrier",
+      "mode": "generated",
+      "file": "HVD-78310_harborview_pickup-date-differs-from-bol.pdf",
+      "title": "Pickup date differs from BOL",
+      "vendor": "Harborview Drayage Inc.",
+      "description": "The invoice's pickup date puts fuel in a high-diesel week; the BOL shows the container moved three weeks later.",
+      "why": "The invoice says pickup 11/02 and bills 19.5% fuel (EIA week of 11/02, $6.292), within the PO tolerance, so AMT-05 and FSC-01 pass on what the invoice says. The delivery order shows the container left the terminal on 11/24: at that week's $5.695 the fuel table gives 13.5% = $178.20, $79.20 less. AUD-03 sends it to a reviewer.",
+      "expected": "review"
+    },
+    {
+      "id": "pod-exception",
+      "group": "carrier",
+      "mode": "generated",
+      "file": "PLT-58392_prairie-line_pod-exception.pdf",
+      "title": "POD exception",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "The invoice matches the PO and rate confirmation, but the signed POD records 2 refused pallets.",
+      "why": "Amounts, rate confirmation, BOL and fuel all match. The POD signed at delivery shows 22 of 24 pallets delivered: 2 refused with crushed cartons (OS&D report OSD-5521). AUD-04 holds the invoice for review until the claim is settled.",
+      "expected": "review"
+    },
+    {
+      "id": "edi-210-batch",
+      "group": "formats",
+      "mode": "generated",
+      "format": "edi",
+      "file": "HVD-79120_harborview_edi-210.edi",
+      "sampleLabel": "Sample EDI",
+      "title": "EDI 210 interchange",
+      "vendor": "Harborview Drayage Inc.",
+      "description": "One X12 EDI 210 file with two freight invoices. Each invoice becomes its own run.",
+      "why": "EDI is already structured, so every value comes from a named element (B302 invoice number, B307 amount due, N9*PO, G62 pickup date, L1 charges): nothing is read off a page. Invoice 1 (fuel within tolerance) is approved. Invoice 2 bills fuel for an 11/02 pickup, but the BOL shows the container left on 11/24, so AUD-03 sends it to review.",
+      "expected": "review",
+      "runs": [
+        {
+          "part": "Invoice 1: fuel within tolerance",
+          "expected": "approved"
+        },
+        {
+          "part": "Invoice 2: pickup date differs from the BOL",
+          "expected": "review"
+        }
+      ]
+    },
+    {
+      "id": "csv-statement",
+      "group": "formats",
+      "mode": "generated",
+      "format": "csv",
+      "file": "PLT-58440_prairie-line_statement.csv",
+      "sampleLabel": "Sample CSV",
+      "title": "CSV carrier statement",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "A carrier statement with three invoices, one per row. Columns are mapped by their headers.",
+      "why": "Each row becomes its own run and every value points to its row and column. Row 1 is clean and approved. Row 2 bills $1,850.00 linehaul against a $1,700.00 rate confirmation (AUD-02). Row 3 matches everything, but the POD records 2 refused pallets (AUD-04). The statement total line is skipped, not read as an invoice.",
+      "expected": "review",
+      "runs": [
+        {
+          "part": "Row 1: clean invoice",
+          "expected": "approved"
+        },
+        {
+          "part": "Row 2: linehaul above the rate confirmation",
+          "expected": "review"
+        },
+        {
+          "part": "Row 3: POD exception",
+          "expected": "review"
+        }
+      ]
+    },
+    {
+      "id": "xlsx-statement",
+      "group": "formats",
+      "mode": "generated",
+      "format": "xlsx",
+      "file": "SCC-2026-1240_summit-cold-chain_statement.xlsx",
+      "sampleLabel": "Sample Excel",
+      "title": "Excel carrier statement",
+      "vendor": "Summit Cold Chain Carriers",
+      "description": "An Excel statement with a title row, different column names (\"Inv No\", \"Ship Date\", \"Line Haul\") and real Excel dates.",
+      "why": "The header row is found under the title, column names are matched to fields, and dates come from date-formatted cells (the Excel date number is shown as evidence). Row 1 is approved. Row 2 bills fuel at 14% when the diesel-index table gives 9.5% (FSC-01). Row 3 bills 3 h detention, but the POD supports 1.5 h (AUD-05).",
+      "expected": "review",
+      "runs": [
+        {
+          "part": "Row 1: detention within schedule",
+          "expected": "approved"
+        },
+        {
+          "part": "Row 2: fuel above the diesel index",
+          "expected": "review"
+        },
+        {
+          "part": "Row 3: detention not on the POD",
+          "expected": "review"
+        }
+      ]
+    },
+    {
+      "id": "photo-invoice",
+      "group": "formats",
+      "mode": "isolated",
+      "format": "image",
+      "file": "PLT-58460_prairie-line_phone-photo.jpg",
+      "sampleLabel": "Sample photo",
+      "makeScript": "npm run make-format-samples",
+      "title": "Phone photo (OCR)",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "A phone photo of a paper invoice, slightly crooked on a desk. Read with OCR on this server.",
+      "why": "OCR reads the photo (the tilt is corrected) and the same parser finds the fields, each boxed on the photo. Values read from an image always go to a person (EXT-05), and a word OCR was unsure of (for example \"0\" or \"O\" in the PO number) is shown as uncertain, never corrected.",
+      "expected": "review"
+    },
+    {
+      "id": "scanned-invoice",
+      "group": "formats",
+      "mode": "isolated",
+      "format": "pdf",
+      "file": "PLT-58461_prairie-line_scanned.pdf",
+      "sampleLabel": "Sample scan",
+      "makeScript": "npm run make-format-samples",
+      "title": "Scanned PDF (OCR)",
+      "vendor": "Prairie Line Trucking LLC",
+      "description": "A scanned paper invoice: a PDF that holds only a page image, with no text layer.",
+      "why": "The PDF has no text to read, so OCR reads its page image and the evidence boxes are drawn on the scan. Like a photo, it always goes to a person (EXT-05), and any value OCR misread is flagged as uncertain rather than guessed.",
+      "expected": "review"
+    },
+    {
+      "id": "vendor-on-hold",
+      "group": "more",
+      "mode": "generated",
+      "file": "RIP-30411_redrock_vendor-on-hold.pdf",
+      "title": "Vendor on hold",
+      "vendor": "Redrock Intermodal Partners",
+      "description": "Bonus case: the invoice is otherwise clean, but the vendor is on payment hold in the vendor master.",
+      "why": "Everything else matches, but Redrock is on payment hold in the vendor master, so VEN-03 blocks the invoice.",
+      "expected": "blocked",
+      "bonus": true
+    }
+  ],
+  "edgeCases": [
+    {
+      "file": "edge_scanned-no-text-layer.pdf",
+      "title": "PDF with no text and no page image",
+      "description": "Upload this to see a PDF whose content is drawn as shapes: there is no text layer and no page image, so even OCR has nothing to read. It always goes to human review."
+    }
+  ]
+}

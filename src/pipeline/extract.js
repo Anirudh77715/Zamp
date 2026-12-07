@@ -2,12 +2,9 @@
 // with page coordinates, so every extracted value can point back to where it was printed.
 // No OCR: a PDF without a text layer is reported as unreadable rather than guessed at.
 
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { STANDARD_FONTS_URL as STANDARD_FONTS } from '../paths.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STANDARD_FONTS = pathToFileURL(path.join(__dirname, '..', '..', 'node_modules', 'pdfjs-dist', 'standard_fonts') + path.sep).href;
 const MAX_PAGES = 10;
 
 export class PdfReadError extends Error {
