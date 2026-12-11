@@ -17,7 +17,9 @@
     "verify": "node scripts/verify-scenarios.js",
     "test:all": "npm run check && npm test && npm run verify",
     "refresh-diesel": "node scripts/refresh-diesel.js",
-    "make-format-samples": "node scripts/make-format-samples.js"
+    "make-format-samples": "node scripts/make-format-samples.js",
+    "accuracy": "node scripts/accuracy.js",
+    "make-layout-fixtures": "node scripts/make-layout-fixtures.js"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.12",

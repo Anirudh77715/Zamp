@@ -19,6 +19,7 @@ import {
   normalizeVendorName,
 } from '../util.js';
 import { describePoBalance, evaluatePoBalance, poAllowance } from './ledger.js';
+import { describePattern } from './parse.js';
 
 /** "1 line", "2 lines": user-facing counts read naturally. */
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -464,7 +465,11 @@ export function poChecks(ctx) {
           ? 'No PO number could be read from the invoice, so no PO is matched.'
           : candidates.length
             ? `"${raw}" is not a complete PO number. ${candidates.length === 1 ? '1 open PO' : `${candidates.length} open POs`} for this vendor could fit: ${candidates.map((c) => c.poNumber).join(', ')}. The system will not pick one.${closest ? ` For the reviewer: ${closest} has the closest amounts, but amount similarity is not proof.` : ''}`
-            : `"${raw}" does not match any PO in the records.`,
+            : `"${raw}" does not match any PO in the records.${
+                !new RegExp(rules.poNumberPattern, 'i').test(raw)
+                  ? ` It is not in this company's PO format (${(describePattern(rules.poNumberPattern) || { example: rules.poNumberPattern }).example}), so it may be the carrier's own reference; a person must find the right PO.`
+                  : ''
+              }`,
         compared: [
           v('PO on invoice', raw ?? 'Missing', 'invoice'),
           ...(candidates.length
@@ -612,7 +617,7 @@ export function amountChecks(ctx) {
     })
   );
 
-  // AMT-02 lines sum = subtotal
+  // AMT-02 lines sum = subtotal (only when a subtotal is printed; AMT-03 covers invoices without one)
   const lineSum = lines.reduce((s, l) => s + (l.amount ?? 0), 0);
   const sub = f.subtotal.value;
   const subOk = sub != null && Math.abs(lineSum - sub) <= tol;
@@ -621,36 +626,61 @@ export function amountChecks(ctx) {
       id: 'AMT-02',
       stage: 'amounts',
       title: 'Line items add up to the subtotal',
-      rule: `The sum of all line amounts must equal the printed subtotal within ${fmtMoney(tol)}.`,
-      outcome: sub == null || !lines.length ? 'review' : subOk ? 'pass' : 'review',
-      summary: sub == null ? 'No subtotal could be read.' : subOk ? `Lines total ${fmtMoney(lineSum)}, matching the subtotal.` : `Lines total ${fmtMoney(lineSum)} but the subtotal says ${fmtMoney(sub)}.`,
-      compared: [v('Sum of line amounts', fmtMoney(lineSum), 'calculation'), v('Printed subtotal', fmtMoney(sub), 'invoice')],
-      calculation: lines.length ? [`${lines.map((l) => fmtMoney(l.amount)).join(' + ')} = ${fmtMoney(lineSum)}`] : null,
+      rule: `When a subtotal is printed, the sum of all line amounts must equal it within ${fmtMoney(tol)}.`,
+      outcome: sub == null ? 'not_evaluated' : !lines.length ? 'review' : subOk ? 'pass' : 'review',
+      summary:
+        sub == null
+          ? 'No subtotal is printed, so the line items are checked against the total due instead (AMT-03).'
+          : !lines.length
+            ? `A subtotal of ${fmtMoney(sub)} is printed, but no line items could be read to support it.`
+            : subOk
+              ? `Lines total ${fmtMoney(lineSum)}, matching the subtotal.`
+              : `Lines total ${fmtMoney(lineSum)} but the subtotal says ${fmtMoney(sub)}.`,
+      compared: [v('Sum of line amounts', fmtMoney(lineSum), 'calculation'), v('Printed subtotal', sub == null ? 'Not printed' : fmtMoney(sub), 'invoice')],
+      calculation: lines.length && sub != null ? [`${lines.map((l) => fmtMoney(l.amount)).join(' + ')} = ${fmtMoney(lineSum)}`] : null,
       fields: ['subtotal'],
     })
   );
 
-  // AMT-03 subtotal + tax = total
+  // AMT-03 charges + tax - payments/credits = total. The charges are the printed subtotal, or the sum of the line
+  // items when no subtotal is printed.
   const tax = f.tax.value;
+  const credits = f.credits && f.credits.value != null ? Math.abs(f.credits.value) : null;
   const total = f.total.value;
-  const expected = sub != null ? sub + (tax ?? 0) : null;
+  const base = sub != null ? sub : lines.length ? lineSum : null;
+  const baseLabel = sub != null ? 'Subtotal' : 'Sum of line items (no subtotal printed)';
+  const expected = base != null ? base + (tax ?? 0) - (credits ?? 0) : null;
   const totOk = expected != null && total != null && Math.abs(expected - total) <= tol;
+  const diff = expected != null && total != null ? total - expected : null;
+  // When the total is higher by exactly one line's amount, that charge may have been added twice. A hint for the
+  // reviewer, not a conclusion.
+  const twice = diff > tol ? lines.find((l) => l.amount != null && Math.abs(l.amount - diff) <= tol) : null;
+  const sumText = () => `${fmtMoney(base)}${tax != null ? ` + tax ${fmtMoney(tax)}` : ''}${credits ? ` − payments/credits ${fmtMoney(credits)}` : ''}`;
   out.push(
     result({
       id: 'AMT-03',
       stage: 'amounts',
-      title: 'Subtotal + tax = total',
-      rule: `Subtotal plus tax must equal the total due within ${fmtMoney(tol)}. If no tax line is printed, tax is treated as not stated (not as zero) and subtotal must equal total.`,
+      title: 'Charges add up to the total due',
+      rule: `The subtotal (or, when no subtotal is printed, the sum of the line items) plus tax, minus any printed payments or credits, must equal the total due within ${fmtMoney(tol)}. A tax or credit line that is not printed counts as zero.`,
       outcome: expected == null || total == null ? 'review' : totOk ? 'pass' : 'review',
       summary:
-        expected == null || total == null
-          ? 'Subtotal or total could not be read.'
-          : totOk
-            ? `${fmtMoney(sub)} + ${tax == null ? 'no tax stated' : fmtMoney(tax)} = ${fmtMoney(total)}.`
-            : `${fmtMoney(sub)} + ${tax == null ? 'no tax stated' : fmtMoney(tax)} = ${fmtMoney(expected)}, but the total says ${fmtMoney(total)}.`,
-      compared: [v('Subtotal', fmtMoney(sub), 'invoice'), v('Tax', tax == null ? 'Not stated' : fmtMoney(tax), 'invoice'), v('Total due', fmtMoney(total), 'invoice')],
-      calculation: expected != null ? [`${fmtMoney(sub)} + ${fmtMoney(tax ?? 0)} = ${fmtMoney(expected)}  vs printed ${fmtMoney(total)}`] : null,
-      fields: ['subtotal', 'tax', 'total'],
+        total == null
+          ? 'The total due could not be read.'
+          : expected == null
+            ? 'Neither a subtotal nor any line items could be read, so the total due cannot be verified.'
+            : totOk
+              ? `${sumText()} = ${fmtMoney(total)}, the total due.`
+              : `${sumText()} = ${fmtMoney(expected)}, but the total due is ${fmtMoney(total)} (${fmtSignedMoney(diff)}).${
+                  twice ? ` The difference equals line ${twice.lineNo} (${twice.categoryLabel || 'charge'}, ${fmtMoney(twice.amount)}): it may have been billed twice.` : ''
+                }`,
+      compared: [
+        v(baseLabel, fmtMoney(base), sub != null ? 'invoice' : 'calculation'),
+        v('Tax', tax == null ? 'Not printed' : fmtMoney(tax), 'invoice'),
+        v('Payments / credits', credits == null ? 'Not printed' : fmtMoney(credits), 'invoice'),
+        v('Total due', fmtMoney(total), 'invoice'),
+      ],
+      calculation: expected != null ? [`${sumText()} = ${fmtMoney(expected)}  vs printed ${fmtMoney(total)}`] : null,
+      fields: ['subtotal', 'tax', 'credits', 'total'],
     })
   );
 
@@ -660,7 +690,14 @@ export function amountChecks(ctx) {
   const poSum = poLines.reduce((s, l) => s + (l.amount ?? 0), 0);
   const accSum = accLines.reduce((s, l) => s + (l.amount ?? 0), 0);
   const printedChecks = [];
-  if (f.freightTotal.value != null) printedChecks.push(['Freight charges', f.freightTotal.value, poSum]);
+  // Carriers print "freight" or "transportation" totals either with the fuel surcharge or without it, so the printed
+  // freight total may equal either the PO-compared lines or the base freight lines alone.
+  const baseSum = lines.filter((l) => l.category === 'base_freight').reduce((s, l) => s + (l.amount ?? 0), 0);
+  if (f.freightTotal.value != null) {
+    const printed = f.freightTotal.value;
+    const freightCalc = Math.abs(printed - poSum) > tol && Math.abs(printed - baseSum) <= tol ? baseSum : poSum;
+    printedChecks.push([freightCalc === baseSum && baseSum !== poSum ? 'Freight charges (base freight, fuel listed apart)' : 'Freight charges', printed, freightCalc]);
+  }
   if (f.accessorialTotal.value != null) printedChecks.push(['Accessorial charges', f.accessorialTotal.value, accSum]);
   const printedBad = printedChecks.filter(([, printed, calc]) => Math.abs(printed - calc) > tol);
   out.push(

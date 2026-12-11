@@ -1,0 +1,120 @@
+{
+  "_about": "Correct values for fictional carrier invoices made by a different PDF generator than the demo invoices, so their layouts were not written for. Used by test/layouts.test.js and npm run accuracy. A field the invoice does not print is null: the parser must leave it empty. anyOf lists values that are all acceptable (an invoice that prints several load references).",
+  "invoices": [
+    {
+      "file": "summit-freightways_pipe-separated-header.pdf",
+      "layout": "Header values separated by ' | ' on one line; month-name dates; PO in the customer's own numbering; no subtotal line; group totals (transportation, accessorials) printed under the table.",
+      "fields": {
+        "vendorName": "Summit Freightways, Inc.",
+        "vendorId": null,
+        "invoiceNumber": "SFW-7310806",
+        "invoiceDate": "2026-06-12",
+        "pickupDate": "2026-06-10",
+        "poNumber": "7719035",
+        "currency": "USD",
+        "loadRef": { "anyOf": ["MMS-BOL-061026-27", "2850097316", "MMS-061026-27"] },
+        "terms": "Net 30",
+        "freightTotal": 41800,
+        "accessorialTotal": 10800,
+        "subtotal": null,
+        "tax": 0,
+        "credits": 0,
+        "total": 62638,
+        "remitTo": null
+      },
+      "lineAmounts": [41800, 7838, 4800, 3500, 2500, 2200]
+    },
+    {
+      "file": "prairie-line-transport_charge-column.pdf",
+      "layout": "Amount column headed 'CHARGE'; quantity and rate columns; 'Freight subtotal'; remit-to address under a 'CARRIER / REMIT TO' heading with carrier IDs, email and phone in the block.",
+      "fields": {
+        "vendorName": "Prairie Line Transport LLC",
+        "vendorId": null,
+        "invoiceNumber": "PLT-260418-073",
+        "invoiceDate": "2026-04-18",
+        "pickupDate": "2026-04-08",
+        "poNumber": "PO-640882",
+        "currency": "USD",
+        "loadRef": { "anyOf": ["PLT-884219 / 748203119", "PLT-884219", "748203119", "NSH-040826-119"] },
+        "terms": "Net 30",
+        "freightTotal": null,
+        "accessorialTotal": null,
+        "subtotal": 182828,
+        "tax": 0,
+        "credits": 0,
+        "total": 182828,
+        "remitTo": "4820 W 47th Street, Chicago, IL 60632"
+      },
+      "lineAmounts": [128500, 40478, 9600, 4250]
+    },
+    {
+      "file": "blue-ridge-motor-freight_summary-rows.pdf",
+      "layout": "'Invoice:' label without No. or #; summary rows printed under the charge table; no subtotal. Billing error on purpose: 'Linehaul + accessorials' already includes the fuel surcharge, which is then added again, so the total is $280.80 more than the charges listed.",
+      "fields": {
+        "vendorName": "Blue Ridge Motor Freight Co.",
+        "vendorId": null,
+        "invoiceNumber": "BRMF-2026-009817",
+        "invoiceDate": "2026-05-06",
+        "pickupDate": "2026-05-01",
+        "poNumber": "45009117",
+        "currency": "USD",
+        "loadRef": { "anyOf": ["00652194871", "ATL-550182", "AIS-050126-443"] },
+        "terms": "Net 30",
+        "freightTotal": null,
+        "accessorialTotal": null,
+        "subtotal": null,
+        "tax": 0,
+        "credits": 0,
+        "total": 186860,
+        "remitTo": null
+      },
+      "lineAmounts": [104000, 28080, 12500, 1200, 13000]
+    },
+    {
+      "file": "keystone-lane-logistics_stacked-labels.pdf",
+      "layout": "Made by scripts/make-layout-fixtures.js. Header boxes with the label above the value and no colons; item-code column; totals printed as single text runs with a payment already received; remit-to name and address on one line.",
+      "fields": {
+        "vendorName": "Keystone Lane Logistics Inc.",
+        "vendorId": null,
+        "invoiceNumber": "KLL-48213",
+        "invoiceDate": "2026-07-14",
+        "pickupDate": "2026-07-09",
+        "poNumber": "4471-0098",
+        "currency": "USD",
+        "loadRef": "7730021984",
+        "terms": "Net 45",
+        "freightTotal": null,
+        "accessorialTotal": null,
+        "subtotal": 215000,
+        "tax": 0,
+        "credits": { "anyOf": [20000, -20000] },
+        "total": 195000,
+        "remitTo": "PO Box 7721, Harrisburg, PA 17105"
+      },
+      "lineAmounts": [164000, 39360, 11640]
+    },
+    {
+      "file": "gulf-coast-drayage_label-columns.pdf",
+      "layout": "Made by scripts/make-layout-fixtures.js. Header table with labels and values in separate columns (no colons); ISO dates; 'Charge Description / Amount' table; no subtotal, tax or credit line; REMIT TO block with an email under the address. The container number is not a load or BOL reference.",
+      "fields": {
+        "vendorName": "Gulf Coast Drayage LLC",
+        "vendorId": null,
+        "invoiceNumber": "GCD-00917",
+        "invoiceDate": "2026-08-03",
+        "pickupDate": "2026-07-29",
+        "poNumber": "PO-2026-07311",
+        "currency": "USD",
+        "loadRef": null,
+        "terms": "Due on receipt",
+        "freightTotal": null,
+        "accessorialTotal": null,
+        "subtotal": null,
+        "tax": null,
+        "credits": null,
+        "total": 129200,
+        "remitTo": "2200 Barbours Cut Blvd, La Porte, TX 77571"
+      },
+      "lineAmounts": [85000, 10500, 15000, 18700]
+    }
+  ]
+}

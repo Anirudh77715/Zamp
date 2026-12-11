@@ -21,7 +21,7 @@ Every decision shows the rule that produced it, the values compared and where ea
 | | |
 |---|---|
 | **Run it** | `npm install`, then `npm start`, then open http://127.0.0.1:5180 ([Quick start](#quick-start)) |
-| **Check it** | `npm run test:all`: static checks, 84 unit tests and 146 end-to-end checks on a throwaway server. Your own history is not touched. |
+| **Check it** | `npm run test:all`: static checks, 99 unit tests and 146 end-to-end checks on a throwaway server. Your own history is not touched. `npm run accuracy` scores extraction on five invoice layouts that are not the demo's. |
 | **Host it** | Ready for Netlify: import the repository, and the build settings come from `netlify.toml` ([Deploy to Netlify](#deploy-to-netlify)) |
 | **Demo it** | [5-minute demo script](#5-minute-demo-script). The four required scenarios are the first four cards on the dashboard. |
 | **Why it is built this way** | [docs/DESIGN.md](docs/DESIGN.md): architecture, principles, trade-offs, the path to production, and where AI fits |
@@ -91,8 +91,9 @@ The first start processes one "earlier submission" invoice, so the duplicate sce
 | `npm start` | Starts the app on http://127.0.0.1:5180 |
 | `npm run dev` | The same, restarting when a server file changes |
 | `npm run test:all` | Runs `check`, `test` and `verify` in that order |
-| `npm run check` | Static checks: every JavaScript file parses, the data files are valid JSON, every demo sample file exists, and vendor, PO and load references are consistent (108 checks) |
-| `npm test` | Unit tests for the parser, money, dates, normalization, the decision rule, the PO balance ledger, the fuel-index check, the carrier audit, format detection, the ZIP/XLSX, CSV and EDI 210 readers, statement mapping, OCR on the sample photo and scan, and the Netlify mode with two function instances sharing one stand-in Blobs store (84 tests) |
+| `npm run check` | Static checks: every JavaScript file parses, the data files are valid JSON, every demo sample file exists, and vendor, PO and load references are consistent (111 checks) |
+| `npm test` | Unit tests for the parser, money, dates, normalization, the decision rule, the PO balance ledger, the fuel-index check, the carrier audit, format detection, the ZIP/XLSX, CSV and EDI 210 readers, statement mapping, OCR on the sample photo and scan, the five benchmark layouts, and the Netlify mode with two function instances sharing one stand-in Blobs store (99 tests) |
+| `npm run accuracy` | Extraction benchmark: reads the five fictional invoices in `test/fixtures/layouts/` (made by other generators than the demo invoices) and compares every field and line amount with the correct values in `expected.json`. It reports fields right, fields right and not flagged as uncertain, values filled in for fields the invoice does not print (must be 0), and line-item tables exactly right. |
 | `npm run verify` | Starts a throwaway server on port 5199 with a temporary data folder. It runs every scenario, upload error, reviewer action, cumulative-PO case, fuel-index case, carrier-audit case, other-format and OCR case, rules change, server-hardening case and persistence check end to end (146 checks). Your own history is not touched. |
 | `npm run refresh-diesel` | Fetches the EIA weekly diesel history page, checks it (at least 52 Monday-dated weeks, plausible prices, not older than the stored data) and updates `src/data/eia_diesel_weekly.json`, keeping the latest 104 weeks. Add `-- --dry-run` to report without writing. This is the only command that goes online. |
 | `npm run make-invoices` | Writes any missing sample PDFs in `demo-invoices/` (pdfkit). Existing files keep their bytes; add `-- --force` to rewrite all. |
@@ -194,8 +195,11 @@ Every compared value carries a colored source chip, so extracted data is never c
 ### Extraction (no guessing)
 
 - Text and positions come from the PDF's own text layer through pdf.js. Lines and cells are rebuilt from coordinates.
-- A field is read from the cell to the right of its label, or from the cell below it. The vendor name is the largest text in the letterhead and is cross-checked against the remit-to block.
-- Confidence: a labeled value is 97%. A value that is blank, malformed or partial drops below the 85% threshold and is marked **uncertain** or **missing**. A missing value stays empty and is never filled in.
+- A field is read from the cell to the right of its label, or from the cell below it (stacked header boxes). Several values on one line separated by " | " are read one by one, and a value stops at the next "Label:" on the same line. The vendor name is the largest text in the letterhead and is cross-checked against the remit-to block.
+- A heading is never taken as a value: invoice, PO and load references must contain a digit, so the "DATE" heading of the next box cannot become an invoice number.
+- Confidence: a labeled value is 97%; a value found only under a general label ("Date", "Invoice:") is 90% and says so. A value that is blank, malformed or partial drops below the 85% threshold and is marked **uncertain** or **missing**. A missing value stays empty and is never filled in.
+- A PO number in another numbering scheme (for example "7719035") is a clean read; PO-01 then reports that it matches no PO and is not in this company's format. A near miss of the company format ("PO-2026-0485", one digit short) stays uncertain.
+- The charge table is found from its header (Description / Charge / Item, with Amount / Charge / Total / Ext. Amount); summary rows printed under it are not read as charges. Subtotal is optional, because many carrier invoices print none; payments and credits printed on the invoice are read too.
 - The pickup or ship date (optional) is read from a "Picked up", "Pick-up date", "Ship date", "Shipped" or "Departed" label. A delivery date is never used in its place.
 - Rotated text (watermarks, stamps, handwritten notes) is ignored and listed in the extraction notes.
 - A PDF with no text layer is read with OCR from its page image (see below). A PDF with neither text nor a page image goes to review by EXT-01; nothing is guessed.
@@ -241,9 +245,9 @@ The file type is decided from the file's bytes, not its name. Each format is rea
 | PO-04 | Currency matches the PO | Review |
 | PO-05 | Load reference matches the PO | Review |
 | AMT-01 | Each line: quantity × rate = amount | Review |
-| AMT-02 | Lines add up to the subtotal | Review |
-| AMT-03 | Subtotal + tax = total | Review |
-| AMT-04 | Printed freight and accessorial totals match the lines | Review |
+| AMT-02 | Lines add up to the subtotal (not evaluated when no subtotal is printed) | Review |
+| AMT-03 | Subtotal, or the line items when no subtotal is printed, plus tax minus payments and credits = total due. When the total is higher by exactly one line's amount, it says that charge may have been billed twice. | Review |
+| AMT-04 | Printed freight and accessorial totals match the lines (a freight total may include the fuel surcharge or leave it out) | Review |
 | AMT-05 | Charges compared to the PO are within tolerance | Review |
 | AMT-06 | Charge types are on the PO | Review |
 | AMT-07 | Every charge type is recognized | Review |
@@ -364,7 +368,10 @@ scripts/run-tests.js         runs every test/*.test.js with node:test
 scripts/verify-scenarios.js  end-to-end verification
 scripts/refresh-diesel.js    refreshes the EIA snapshot (only when run by hand)
 scripts/build-netlify.js     builds dist/ for Netlify (page, vendored libraries, samples, _headers)
+scripts/accuracy.js          extraction benchmark on test/fixtures/layouts (npm run accuracy)
+scripts/make-layout-fixtures.js  writes two of the benchmark invoices (stacked labels, label columns)
 test/                        unit tests (node:test); test/netlify.test.js runs the Netlify mode
+test/fixtures/layouts/       five fictional invoices in layouts unlike the demo's, with expected.json
 docs/DESIGN.md               design notes: architecture, trade-offs, production path, where AI fits
 docs/screenshots/            screenshots used in this README
 .github/workflows/ci.yml     check, test and verify on Linux and Windows, Node 20 and 22
@@ -392,7 +399,19 @@ This is a demo, but it is built not to be a liability where it runs.
 
 ## Verification
 
-Last run of `npm run test:all`: `npm run check` **108/108**, `npm test` **84/84**, `npm run verify` **146/146**. The end-to-end run covers:
+Last run of `npm run test:all`: `npm run check` **111/111**, `npm test` **99/99**, `npm run verify` **146/146**.
+
+**Extraction on layouts that are not the demo's** (`npm run accuracy`, five fictional carrier invoices, 80 fields):
+
+| | Fields right | Line-item tables right | Values filled in for fields not printed |
+|---|---|---|---|
+| Before the parser work | 25 of 48 on the first three (52%) | 1 of 3 | 0 |
+| Two new layouts, measured before any change for them | 25 of 32 (78%), one heading read as an invoice number | 2 of 2 | 0 |
+| Now | 80 of 80 | 5 of 5 | 0 |
+
+All five layouts have now been used to improve the parser, so the last row is not a measure of layouts it has never seen; a new layout is the honest test. On these invoices the checks also caught a real billing error: the Blue Ridge invoice adds its fuel surcharge twice, and AMT-03 reports the $280.80 difference and names the line.
+
+The end-to-end run covers:
 
 - the seed run;
 - the four required scenarios and the vendor-on-hold bonus;
@@ -425,7 +444,7 @@ The Netlify mode was checked three ways:
 - **OCR is a first read, not a final one.** Accuracy depends on the photo (light, angle, focus, resolution). Every OCR run goes to a person by default, and values are never corrected. English only; up to 3 pages per scanned PDF; HEIC photos must be exported as JPEG first.
 - **EDI 210 subset.** The common segments of the X12 210 (004010-style) are mapped. Other segments are shown in the viewer but not used, and no acknowledgement (997/999) is sent back.
 - **Statements** need an invoice number and a total column. Columns are mapped from common header names; an unusual header is shown as "not used" rather than guessed. Only the first sheet with data is read.
-- The parser targets common invoice layouts: labels with values to the right or below, and a line-item table with Description / Qty / Rate / Amount columns. Layouts it cannot read go to review and are never guessed.
+- The parser targets common invoice layouts: labels with values to the right or below, values separated by " | ", and a charge table with a description column and an amount column. It is measured on five layouts (`npm run accuracy`), which is a small sample: layouts it cannot read go to review and are never guessed.
 - The PO balance comes only from runs in this demo's own history. There is no real AP ledger, PO amendments are not modeled (a reviewer override with a reason stands in for one), and all amounts are USD.
 - The diesel index is a stored snapshot. A pickup newer than its latest week is not evaluated until `npm run refresh-diesel` is run. Vendor fuel tables use one simple band shape (percent of linehaul); real contracts also use cents per mile and other indexes.
 - The load documents are structured records in a sample TMS file, not scanned BOL or POD images, and each invoice is matched to one load. A real audit would also read the documents themselves and handle multi-stop and consolidated loads.

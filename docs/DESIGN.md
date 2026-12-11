@@ -117,12 +117,15 @@ In every case the model proposes and the rules decide. A model is never the reas
 | Static | Every JavaScript file parses; data files are valid JSON; every demo sample exists; vendor, PO and load references are consistent | `npm run check` |
 | Unit | Parser, dates and money, decision rule, PO ledger, fuel table, carrier audit, format detection, ZIP/XLSX/CSV/EDI readers, statement mapping, OCR on the sample photo and scan; the Netlify mode with two instances sharing one stand-in Blobs store | `npm test` |
 | End to end | A throwaway server with a temporary data folder; every scenario, upload error, reviewer action, rule change, format and server-hardening case through the HTTP API | `npm run verify` |
+| Extraction accuracy | Five fictional invoices from other generators than the demo's, with correct values for every field and line: fields right, fields right and not flagged, values filled in for fields not printed (must stay 0), tables exactly right | `npm run accuracy` |
+
+The demo invoices were made by the same code that the parser was first tested on, so passing them says little about other layouts. The accuracy benchmark is the guard against that. Each layout was first measured as it was, and then the parser was improved for it in general terms (values separated by " | ", stacked labels, a "Charge" amount column, summary rows under the table), never by matching that one file. The most serious bug it found was a confident wrong value: a "DATE" box heading read as the invoice number at 97%. Reference fields now need a digit, and a heading is never taken as a value.
 
 `npm run test:all` runs all three. A GitHub Actions workflow (`.github/workflows/ci.yml`) runs them on Linux and Windows with Node 20 and 22, then builds the Netlify site.
 
 ## 8. Known limits
 
-- The parser targets common invoice layouts; others go to review.
+- The parser targets common invoice layouts, measured on five of them; others go to review.
 - OCR accuracy depends on the image, and is English only.
 - Only the common EDI 210 segments are mapped, and no acknowledgement is sent.
 - The PO ledger only knows this demo's own history; there is no real AP ledger and no PO amendments.
